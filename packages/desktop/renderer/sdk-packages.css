@@ -1,0 +1,137 @@
+.sdkPane {
+  display: grid;
+  gap: 19px;
+  min-width: 0;
+}
+.sdkPane p,
+.sdkFoot {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.sdkSource .grow {
+  min-width: 260px;
+}
+.sdkSource select {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 10px;
+  font-size: 13px;
+  padding: 8px;
+}
+.sdkPick {
+  display: grid;
+  gap: 13px;
+}
+.sdkSystem,
+.sdkTargets {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.sdkSystem {
+  width: max-content;
+  padding: 4px;
+  background: var(--sub);
+  border-radius: 12px;
+}
+.sdkSystem button,
+.sdkTargets button {
+  padding: 6px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.sdkSystem button[aria-pressed='true'] {
+  background: var(--surface);
+  box-shadow: 0 1px 4px #0001;
+  font-weight: 600;
+}
+.sdkTargets {
+  gap: 8px;
+}
+.sdkTargets button {
+  border: 1px solid var(--line);
+}
+.sdkTargets button[aria-pressed='true'] {
+  background: var(--main);
+  border-color: var(--main);
+  color: var(--surface);
+}
+.sdkPane button[aria-pressed='false']:hover {
+  background: var(--hover);
+}
+.sdkList {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.sdkList article,
+.sdkList > p {
+  padding: 16px 18px;
+}
+.sdkList article + article {
+  border-top: 1px solid var(--line);
+}
+.sdkList h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sdkList h3 small {
+  font-weight: 400;
+}
+.sdkList .tile {
+  background: var(--sub);
+}
+.sdkList .grow {
+  min-width: 235px;
+}
+.sdkList em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.sdkList em svg {
+  width: 14px;
+  height: 14px;
+}
+.sdkList details {
+  margin: 4px 0 0 52px;
+}
+.sdkList summary,
+.sdkList code {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.sdkStatus {
+  background: var(--sub);
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sdkStatus progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--main);
+  margin: 10px 0 6px;
+  display: block;
+}
+.sdkFoot {
+  user-select: text;
+}
+@media (max-height: 700px) {
+  .sdkPane {
+    gap: 11px;
+  }
+  .sdkPick {
+    gap: 8px;
+  }
+  .sdkList article {
+    padding-block: 10px;
+  }
+}

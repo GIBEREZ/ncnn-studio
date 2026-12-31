@@ -1,0 +1,207 @@
+[
+  {
+    "path": "LICENSE",
+    "bytes": 17604,
+    "sha256": "59b99642b95ea21630e311198ddbfffbfe05aadba0c2f5d884cbdf4efcc90f44"
+  },
+  {
+    "path": "NOTICE",
+    "bytes": 412,
+    "sha256": "76b021203f0bd929c12930f461d20f9e53e7b490b962e0327d4a8393137c02e1"
+  },
+  {
+    "path": "audio_vae/decoder.ncnn.bin",
+    "bytes": 261417816,
+    "sha256": "daeb9fe5af37aaae5a060758ebb3825ab7df7f718b56b23d2f2c7f21fe3d6f94"
+  },
+  {
+    "path": "audio_vae/decoder.ncnn.param",
+    "bytes": 70145,
+    "sha256": "6bad3ea1c4a6f4618ecb34ba082717fe408370e1297e400902ed91a9fd551739"
+  },
+  {
+    "path": "audio_vae/encoder.ncnn.bin",
+    "bytes": 345540956,
+    "sha256": "fdf7f876341d7a41f766ed43eb89f9da5fd121fd9229911d7d34b05a99e33a3a"
+  },
+  {
+    "path": "audio_vae/encoder.ncnn.param",
+    "bytes": 7256,
+    "sha256": "e452603421051c46e9bc6542d4a9cc2b0700052a8dc06d3768dbbc3a0dd567d5"
+  },
+  {
+    "path": "processor/added_tokens.txt",
+    "bytes": 366,
+    "sha256": "82090cfc78050235bdcd1f08074f575a4ea3fe859828fad4a471d7cbca29e9ee"
+  },
+  {
+    "path": "processor/merges.txt",
+    "bytes": 1671839,
+    "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+  },
+  {
+    "path": "processor/vocab.txt",
+    "bytes": 1521492,
+    "sha256": "033a08072c87a3cc7eab955411c6089dd6b78554f245bc04671023f1eac772db"
+  },
+  {
+    "path": "text_encoder/embedding.bin",
+    "bytes": 1555824644,
+    "sha256": "f91b189e100f815a03bc206c823d48c4d969e77097f8b917a7f1d21a665fa801"
+  },
+  {
+    "path": "text_encoder/text_encoder.ncnn.bin",
+    "bytes": 48760884200,
+    "sha256": "1940aeadeae10bde05673611ceb822c40868bc0035f4eaf67ffd7f8c0644cdbd"
+  },
+  {
+    "path": "text_encoder/text_encoder.ncnn.param",
+    "bytes": 87392,
+    "sha256": "646b4ca74bd0962b7afe9e8f08872f03a5b00fc40ed0245dcfeceff5426d8d3d"
+  },
+  {
+    "path": "transformer/fl2va/fixed-build/modulations.ncnn.bin",
+    "bytes": 26142079912,
+    "sha256": "25f7078807288bb99a27c43fe0ff8b5466ea56eca452cf87427eb66e5da659bb"
+  },
+  {
+    "path": "transformer/fl2va/fixed-build/modulations.ncnn.param",
+    "bytes": 6061,
+    "sha256": "7f5dee88da14d3a03bf5c3191c4913c151a45c0442caed59070d72518fd10d64"
+  },
+  {
+    "path": "transformer/fl2va/fixed-modulations-bf16-pi-h3-2step-none.bin",
+    "bytes": 38793601,
+    "sha256": "1591623a725a8742a297d8bf686249e9f33b25132eb3e4ba091612d052a17773"
+  },
+  {
+    "path": "transformer/fl2va/fixed-modulations-bf16-pi-h3-2step-video.bin",
+    "bytes": 58190209,
+    "sha256": "42006054bed0f083af6f0f73d83e0d8c932bc2f9cb923d7ba36bd307d1c030fa"
+  },
+  {
+    "path": "transformer/fl2va/fixed-modulations-bf16-pi-h3-4step-none.bin",
+    "bytes": 77586838,
+    "sha256": "49da7ed82b9f7c7da0a0fd3f9b6c6ba02760471e236a21fe6d2d2209f19adb76"
+  },
+  {
+    "path": "transformer/fl2va/fixed-modulations-bf16-pi-h3-4step-video.bin",
+    "bytes": 116380054,
+    "sha256": "2af45eae300a93cd301fca3845d61071ff31ba390c7e621e0b6facc87a3bea67"
+  },
+  {
+    "path": "transformer/fl2va/fixed-modulations-bf16-steps50-audio.bin",
+    "bytes": 1415953179,
+    "sha256": "d7a576af5ed0bd9f05d452df4e7743049c60207afde98001aecf31532f714707"
+  },
+  {
+    "path": "transformer/fl2va/fixed-modulations-bf16-steps50-both.bin",
+    "bytes": 1891170075,
+    "sha256": "42d01764915413abed040aaa6618a7d1bcf49769900531b97688e974730a82ad"
+  },
+  {
+    "path": "transformer/fl2va/fixed-modulations-bf16-steps50-none.bin",
+    "bytes": 940736283,
+    "sha256": "f80acc8f94ff2297cb692d14a8301f3f30d674bf14e479a726e6fd704f8dbdcf"
+  },
+  {
+    "path": "transformer/fl2va/fixed-modulations-bf16-steps50-video.bin",
+    "bytes": 1415953179,
+    "sha256": "f91967170773b7abe0eab7b8740986262012db6e758a837c7fc258774a0d7432"
+  },
+  {
+    "path": "transformer/fl2va/transformer-core.ncnn.bin",
+    "bytes": 40139518216,
+    "sha256": "5a799cccff0922834bbdb8672f3fcd02c849a46f592aa4a4459aeb6709acc726"
+  },
+  {
+    "path": "transformer/fl2va/transformer-core.ncnn.param",
+    "bytes": 140279,
+    "sha256": "a083cb04983f0e54b9dd53d541cd9ae3bcb1d4bef3481a0e014b49db44f3ec07"
+  },
+  {
+    "path": "transformer/pi-h3.safetensors",
+    "bytes": 19392264,
+    "sha256": "cb7573b0c72321b4677f958f21dcc82270ea5db26e4000102e13f0fdb4823933"
+  },
+  {
+    "path": "transformer/ref2va/fixed-build/modulations.ncnn.bin",
+    "bytes": 26142079912,
+    "sha256": "f50ee8867105fce0804c7e39a9790ddad155eb3beff74565863587227893f9c8"
+  },
+  {
+    "path": "transformer/ref2va/fixed-build/modulations.ncnn.param",
+    "bytes": 6061,
+    "sha256": "7f5dee88da14d3a03bf5c3191c4913c151a45c0442caed59070d72518fd10d64"
+  },
+  {
+    "path": "transformer/ref2va/fixed-modulations-bf16-steps50-audio.bin",
+    "bytes": 1415953179,
+    "sha256": "98f4d3a9a56e718466ad62d1c22dde64046c908ae6eddc4b10abe2934de5097b"
+  },
+  {
+    "path": "transformer/ref2va/fixed-modulations-bf16-steps50-both.bin",
+    "bytes": 1891170075,
+    "sha256": "9237fb20c2f511e1dcbfd38d0df4eb4e005e9f1a4f3f85a05a3c6f161bb7d4f5"
+  },
+  {
+    "path": "transformer/ref2va/fixed-modulations-bf16-steps50-video.bin",
+    "bytes": 1415953179,
+    "sha256": "634f28550c8b4d2cc278c7fe17d8aca24b2a574a059a6fc6927284bb95209741"
+  },
+  {
+    "path": "transformer/ref2va/transformer-core.ncnn.bin",
+    "bytes": 40139518216,
+    "sha256": "391de66a1cb0d84c6a9dd219451260b6189cc4044137fe0c90d2a3b412bad521"
+  },
+  {
+    "path": "transformer/ref2va/transformer-core.ncnn.param",
+    "bytes": 140279,
+    "sha256": "a083cb04983f0e54b9dd53d541cd9ae3bcb1d4bef3481a0e014b49db44f3ec07"
+  },
+  {
+    "path": "vae/decoder.ncnn.bin",
+    "bytes": 9694134328,
+    "sha256": "a007a9bf0163a5c4e56df45045e8bf691fa5f3cfc669a0905588c6abf30a91bd"
+  },
+  {
+    "path": "vae/decoder.ncnn.param",
+    "bytes": 83992,
+    "sha256": "5bc044c8816bce12936b368588f53c5b96c3a8f13cbe861d189345b99a11d848"
+  },
+  {
+    "path": "vae/encoder_spatial.ncnn.bin",
+    "bytes": 242386952,
+    "sha256": "f77cc1af62e236645c341d28ac464d9d1c0ffa9078cd78779b9a9f50d8ff30a1"
+  },
+  {
+    "path": "vae/encoder_spatial.ncnn.param",
+    "bytes": 13005,
+    "sha256": "2411d8cc3b7a431d1b6406fad17f0c329b129b4d33a495c028b713ede5bbf2b5"
+  },
+  {
+    "path": "vae/encoder_temporal.ncnn.bin",
+    "bytes": 721351688,
+    "sha256": "ec56cb25c77bf4b1ba933ab63fe0890e678a574f7bd91aa0f35e9c4620d21870"
+  },
+  {
+    "path": "vae/encoder_temporal.ncnn.param",
+    "bytes": 19144,
+    "sha256": "345d7879c5885346ee8910f4a0752539fb4cefd7bc7d72dc939f8120bbc636f9"
+  },
+  {
+    "path": "vision/vision_encoder.ncnn.bin",
+    "bytes": 1185534856,
+    "sha256": "a8e6308248851e190006e961be65ee4d2ab11f77125f4d815c9dda80cc40da31"
+  },
+  {
+    "path": "vision/vision_encoder.ncnn.param",
+    "bytes": 39716,
+    "sha256": "03b4e8f3b117a4ebeec6937175b0206f47a11545017779ee550a4b5ec309b99c"
+  },
+  {
+    "path": "vision/vision_pos_embed.f32",
+    "bytes": 10616832,
+    "sha256": "3f63963f17a489aae08aa8a66a217e317737c5041300d4e3378b558b4f613b7a"
+  }
+]

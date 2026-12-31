@@ -1,0 +1,85 @@
+{
+  "tag": "20261020",
+  "assets": [
+    {
+      "name": "ncnn-20261020-ubuntu-2204-shared.zip",
+      "sha256": "d3152bf1bc0003b41f7cc8f50636df4fa28c87e63afaa21122e5f4bf759f50ca",
+      "size": "9.82 MB"
+    },
+    {
+      "name": "ncnn-20261020-ubuntu-2204.zip",
+      "sha256": "0e364326f6b6e225f1d1886e2127898c9d3383811a894e2680d156f589fe2641",
+      "size": "65.4 MB"
+    },
+    {
+      "name": "ncnn-20261020-ubuntu-2404-shared.zip",
+      "sha256": "996e07a787550b782dd5891a2a60d7fa5d8f84452bb2f244ce0f3f9c01417842",
+      "size": "11.5 MB"
+    },
+    {
+      "name": "ncnn-20261020-ubuntu-2404.zip",
+      "sha256": "d3b2dcc98f454424911c2bfe3589c0431f07591b7b2d193f18911be6b1ffc28c",
+      "size": "77.5 MB"
+    },
+    {
+      "name": "ncnn-20261020-ubuntu-2604-shared.zip",
+      "sha256": "a774d2f4f75598f4849600c0a1e15f9e59b0460ce79cae905a90cabef7448c9e",
+      "size": "11.3 MB"
+    },
+    {
+      "name": "ncnn-20261020-ubuntu-2604.zip",
+      "sha256": "c4d6646e0416f4dc05358910315eb1e9f5c0727e0ab397a72dce6a203dfaa19e",
+      "size": "64.9 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2015-shared.zip",
+      "sha256": "3700e7038f6f2ea427d44f765b676c8f63730955993da9af470a362b10551df9",
+      "size": "9.66 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2015.zip",
+      "sha256": "6d5e9c901535c1872b22af43d31e298a6254a8a0515179f796bd5a9943e81868",
+      "size": "65.3 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2017-shared.zip",
+      "sha256": "4d0eeba7ab388e804963d515a17b59e77d98f0fa155121b2c0ecde8eee0677c2",
+      "size": "11.5 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2017.zip",
+      "sha256": "c648a38907ae245eca5e7988490d56e098d833f0c09315a593a128384e9ce7fd",
+      "size": "80.9 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2019-shared.zip",
+      "sha256": "dd67597821aff0d83fd40fe8bdeef7c423b2f3bd1f328f4a23535420fe74a32e",
+      "size": "14.3 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2019.zip",
+      "sha256": "5164903c7a3f719196aab81a87c10b9bc2e19e218dfcb4b43023510f2194b385",
+      "size": "102 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2022-shared.zip",
+      "sha256": "7f39107af5ee4c1e657b8fd01e8b3cad6c0ab7fdbb0713532f01937134285b3d",
+      "size": "16 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2022.zip",
+      "sha256": "ef9fe4463e5db0f41484ad25e91686e709b91e400858639aed631c280dfa91d4",
+      "size": "114 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2026-shared.zip",
+      "sha256": "e6589801f5b89210e9cda50447a6da955f0f5ef3e19686e1b4a64ddc5910c2ed",
+      "size": "15.9 MB"
+    },
+    {
+      "name": "ncnn-20261020-windows-vs2026.zip",
+      "sha256": "3e65e31846afd96e83a4a1c17e2aa825fde75eb9c927663a06a059336cf84312",
+      "size": "128 MB"
+    }
+  ]
+}

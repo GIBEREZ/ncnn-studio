@@ -1,0 +1,45 @@
+appId: io.giberez.ncnnstudio
+productName: NCNN Studio
+directories:
+  output: release
+files:
+  - .local/out/**/*
+  - package.json
+extraResources:
+  - from: .local/bundle
+    to: engine
+    filter:
+      - ncnn-runtime.exe
+      - ncnn-adapter.dll
+      - NCNN-LICENSE.txt
+      - THIRD-PARTY-NOTICES.txt
+      - studio.ico
+  - from: packages/native/adapter
+    to: engine/adapter
+    filter:
+      - CMakeLists.txt
+      - adapter.cpp
+      - adapter.h
+  - from: node_modules/typescript/lib/typescript.js
+    to: engine/typescript.cjs
+  - from: packages/sdk/index.d.ts
+    to: engine/studio.d.ts
+  - from: docs/guide.zh.md
+    to: engine/README.md
+  - from: LICENSE
+    to: engine/LICENSE
+asar: true
+electronDist: node_modules/electron/dist
+win:
+  target: nsis
+  icon: .local/bundle/studio.ico
+nsis:
+  include: tooling/installer.nsh
+  installerIcon: .local/bundle/studio.ico
+  installerHeader: .local/installer/header.bmp
+  installerSidebar: .local/installer/sidebar.bmp
+  uninstallerSidebar: .local/installer/sidebar.bmp
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: NCNN-Studio-${version}-x64-Setup.${ext}

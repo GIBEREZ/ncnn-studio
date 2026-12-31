@@ -1,0 +1,11 @@
+{
+  "id": "studio.h3",
+  "name": "MiniMax H3 Vulkan",
+  "version": "1.0.1",
+  "author": "nihui",
+  "sdkVersion": 1,
+  "mode": "workspace",
+  "permissions": [],
+  "description": "使用本机 h3-ncnn-vulkan 生成带立体声音轨的视频。支持文本、关键帧、多模态参考和外部 LoRA。",
+  "license": "Apache-2.0"
+}

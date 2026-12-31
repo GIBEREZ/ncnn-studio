@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+storeDir: .local/pnpm-store
+allowBuilds:
+  electron: true
+  esbuild: true
+  "@swc/core": true
+  sharp: false
+  electron-winstaller: false
