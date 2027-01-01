@@ -70,7 +70,6 @@ build('.local/build/builtin', 'ncnn-adapter')
 mkdirSync('.local/bundle', { recursive: true })
 for (const [src, name] of [
   ['.local/build/runtime/release/ncnn-runtime.exe', 'ncnn-runtime.exe'],
-  ['.local/build/builtin/Release/ncnn-adapter.dll', 'ncnn-adapter.dll'],
-  [join(ncnn, 'LICENSE.txt'), 'NCNN-LICENSE.txt']
+  ['.local/build/builtin/Release/ncnn-adapter.dll', 'ncnn-adapter.dll']
 ])
   copyFileSync(src, join('.local/bundle', name))

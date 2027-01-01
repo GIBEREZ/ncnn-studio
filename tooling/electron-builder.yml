@@ -11,8 +11,6 @@ extraResources:
     filter:
       - ncnn-runtime.exe
       - ncnn-adapter.dll
-      - NCNN-LICENSE.txt
-      - THIRD-PARTY-NOTICES.txt
       - studio.ico
   - from: packages/native/adapter
     to: engine/adapter
@@ -24,10 +22,7 @@ extraResources:
     to: engine/typescript.cjs
   - from: packages/sdk/index.d.ts
     to: engine/studio.d.ts
-  - from: docs/guide.zh.md
-    to: engine/README.md
-  - from: LICENSE
-    to: engine/LICENSE
+afterPack: ./tooling/after-pack.mjs
 asar: true
 electronDist: node_modules/electron/dist
 win:

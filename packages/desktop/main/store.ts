@@ -14,6 +14,7 @@ import type {
   Playset
 } from '../../protocol'
 import { taskActive } from '../../protocol'
+import { defaultSet } from '../../protocol/playsets'
 export type Installed = Extension & { code: string }
 interface Tables {
   blueprints: Graph
@@ -22,6 +23,7 @@ interface Tables {
   h3Assets: import('../../protocol/h3').Asset
   h3Prefs: import('../../protocol/h3').H3Settings
   playsets: Playset
+  playback: Playset
   apps: Installed
   models: Model
   sessions: Session
@@ -46,6 +48,7 @@ export class Store {
     )
     // Model locations move with the executable unless an external workshop was selected.
     this.transaction(() => {
+      if (!this.get('playsets', defaultSet.id)) this.set('playsets', defaultSet.id, defaultSet)
       for (const model of this.list('models')) {
         if (!model.workshopId) continue
         const directory = join(this.modelDir, 'content', 'model_' + model.workshopId)
@@ -91,6 +94,15 @@ export class Store {
       this.set('apps', item.hash, { ...item, current: true, enabled })
     })
   }
+  // Keep the applied order and switches separate from edits saved in the manager.
+  playsetWarning?: string
+  get loadedSet() {
+    return this.get('playback', 'loaded') ?? defaultSet
+  }
+  loadSet(set: Playset, warning?: string) {
+    this.set('playback', 'loaded', set)
+    this.playsetWarning = warning
+  }
   get h3OutputDir() {
     return this.get('folders', 'h3-output')
   }
@@ -111,6 +123,8 @@ export class Store {
   snapshot(): State {
     return {
       playsets: this.list('playsets'),
+      loadedSet: this.loadedSet,
+      playsetWarning: this.playsetWarning,
       apps: this.list('apps').map(({ code, ...rest }) => rest),
       models: this.list('models'),
       envs: this.list('envs'),

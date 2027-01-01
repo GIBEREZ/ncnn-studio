@@ -89,9 +89,8 @@ export default function App() {
   const h3Set =
     page === '工作台' &&
     hasH3 &&
-    s.playsets.some(
-      (p) => '@' + p.id === appId && p.items.some((item) => item.enabled && item.id === hasH3.workshopId)
-    )
+    '@' + s.loadedSet.id === appId &&
+    s.loadedSet.items.some((item) => item.enabled && item.id === hasH3.workshopId)
   const isDark = s.settings.theme === 'dark' || (s.settings.theme === 'system' && dark)
   document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
   const toggleTheme = () => void configure({ theme: isDark ? 'light' : 'dark' })
@@ -107,7 +106,7 @@ export default function App() {
         title={name}
         aria-label={name}
         className={name === page && !inGroup ? 'active' : ''}
-        onClick={() => (name === '工作台' && appId ? start() : go(name))}
+        onClick={() => go(name)}
       >
         <Icon />
         <span>{name}</span>

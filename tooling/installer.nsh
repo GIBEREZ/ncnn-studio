@@ -11,6 +11,8 @@
   Delete "$INSTDIR\electron_wer.dll"
   Delete "$INSTDIR\ffmpeg.dll"
   Delete "$INSTDIR\icudtl.dat"
+  Delete "$INSTDIR\LICENSE"
+  # Clean up prior versions that shipped separate notices.
   Delete "$INSTDIR\LICENSE.electron.txt"
   Delete "$INSTDIR\LICENSES.chromium.html"
   Delete "$INSTDIR\resources.pak"

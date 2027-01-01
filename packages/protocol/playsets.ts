@@ -1,5 +1,16 @@
 import type { Extension, Manifest, Model, Playset } from './index'
 
+// A stable ID lets existing libraries acquire the starter without renaming user playsets.
+export const defaultSet: Playset = {
+  id: '00000000-0000-4000-8000-000000000001',
+  name: '默认播放集',
+  items: []
+}
+
+export function playsetTarget(set: Playset) {
+  return set.items.some((item) => item.enabled) ? '@' + set.id : ''
+}
+
 export function findModel(models: Model[], id: string) {
   return models.find((m) => m.id === id || m.workshopId === id)
 }
@@ -26,7 +37,7 @@ export function resolveSet<T extends Extension>(p: Playset, installed: T[], mode
     providers[key] = owner
     return true
   }
-  if (!rows.length) issues.push('至少启用一个 Mod 或模型')
+  if (!rows.length && p.id !== defaultSet.id) issues.push('至少启用一个 Mod 或模型')
   for (const { id } of rows) {
     const model = models.find((m) => m.workshopId === id)
     if (model) {

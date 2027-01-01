@@ -11,6 +11,7 @@ import {
   Plus
 } from 'lucide-react'
 import type { Session, State } from '../../protocol'
+import { playsetTarget } from '../../protocol/playsets'
 import { h3Id } from '../../protocol/h3'
 import { newSession, start, useUI } from './ui'
 
@@ -51,8 +52,9 @@ function workspaceGroups(s: State, active: string) {
     }
     group.sessions.push(row)
   }
+  const loaded = playsetTarget(s.loadedSet)
   const visible = [...groups.values()].filter(
-    (g) => g.sessions.length || g.id === active || (!g.status && !g.id.startsWith('@'))
+    (g) => g.sessions.length || g.id === active || g.id === loaded || (!g.status && !g.id.startsWith('@'))
   )
   for (const g of visible) g.sessions.sort((a, b) => b.updated - a.updated)
   return visible.sort((a, b) => (b.sessions[0]?.updated ?? 0) - (a.sessions[0]?.updated ?? 0))

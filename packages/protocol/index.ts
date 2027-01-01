@@ -129,6 +129,8 @@ export type Entry = {
 }
 export type State = {
   playsets: Playset[]
+  loadedSet: Playset
+  playsetWarning?: string
   apps: Extension[]
   models: Model[]
   envs: Environment[]
@@ -202,6 +204,7 @@ export const draft: Project = {
       name: '我的应用',
       version: '1.0.0',
       author: 'Local',
+      license: '',
       sdkVersion: 1,
       mode: 'chat',
       permissions: [],

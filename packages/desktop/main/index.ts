@@ -7,8 +7,7 @@ import { existsSync } from 'node:fs'
 import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
 import { blueprint } from '../../protocol/blueprint'
-import { playset, workshopNumber } from '../../protocol'
-import { resolveSet, findModel } from '../../protocol/playsets'
+import { resolveSet, findModel, defaultSet, playsetTarget } from '../../protocol/playsets'
 import {
   initializeContent,
   appNumber,
@@ -50,7 +49,10 @@ import {
   preferences,
   project,
   taskActive,
-  id as modelId
+  id as modelId,
+  playset,
+  type Playset,
+  workshopNumber
 } from '../../protocol'
 
 const html = join(__dirname, '../renderer/index.html')
@@ -82,6 +84,7 @@ const libraryOps = new Set([
   'publish',
   'localInstall',
   'bundle',
+  'loadSet',
   'launchSet',
   'modelDir',
   'saveSet',
@@ -381,6 +384,40 @@ async function dependencies(w: BrowserWindow, path: string, ids: string[]) {
   })
 }
 const workshop = () => db.modelDir
+async function activatePlayset(set: Playset) {
+  if (set.id === defaultSet.id && !playsetTarget(set)) return
+  const models = db.list('models')
+  const resolved = resolveSet(set, db.list('apps'), models)
+  if (resolved.issues.length) throw Error(resolved.issues.join('；'))
+  for (const m of models) {
+    if (
+      !resolved.order.includes(m.workshopId!) &&
+      !resolved.mods.some((a) => a.meta.models.some((n) => n === m.id || n === m.workshopId))
+    )
+      continue
+    const paths = ['.param', '.bin'].map((ext) => db.modelPath(m) + ext)
+    if (!paths.every((path) => existsSync(path))) throw Error('文件丢失：' + m.name)
+    if ((await digest(paths)) !== m.hash) throw Error('模型文件已变化，请核实来源后重新导入：' + m.name)
+  }
+  const signal = AbortSignal.timeout(60000)
+  const { order, resources, slots, providers } = resolved
+  for (const mod of resolved.mods) {
+    await verifyPackage(db.modelDir, mod)
+    await activateMod(mod, { id: set.id, order, resources, slots, providers }, signal)
+  }
+}
+
+async function restorePlayset() {
+  try {
+    const saved = playset.parse(db.loadedSet)
+    if (!db.get('playsets', saved.id)) throw Error('播放集不存在')
+    await activatePlayset(saved)
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.slice(0, 300) : '校验失败'
+    db.loadSet(defaultSet, '无法恢复上次的播放集，已切回默认播放集。' + reason)
+  }
+}
+
 async function command(w: BrowserWindow, op: string, p: unknown) {
   const key = () => z.string().max(130).parse(p)
   const installed = () => {
@@ -844,15 +881,26 @@ async function command(w: BrowserWindow, op: string, p: unknown) {
     }
     case 'saveSet': {
       const value = playset.parse(p)
-      db.set('playsets', value.id, value)
+      if (value.id === defaultSet.id && value.name !== defaultSet.name) throw Error('默认播放集不能重命名')
+      const loaded = db.loadedSet
+      db.transaction(() => {
+        db.set('playsets', value.id, value)
+        if (loaded.id === value.id && loaded.name !== value.name) db.loadSet({ ...loaded, name: value.name })
+      })
       return value
     }
     case 'deleteSet': {
-      if (await confirm(w, '删除此播放集？', '只会移除播放集配置，所有作品都会保留。', '删除')) {
-        db.remove('playsets', key())
-        return true
-      }
-      return false
+      const id = key()
+      if (id === defaultSet.id) throw Error('默认播放集不能删除')
+      if (!db.get('playsets', id)) throw Error('播放集不存在')
+      const active = db.loadedSet.id === id
+      const detail = (active ? '将切回默认播放集并使用直接推理。' : '') + '所有作品和会话都会保留。'
+      if (!(await confirm(w, '删除此播放集？', detail, '删除'))) return false
+      db.transaction(() => {
+        if (active) db.loadSet(defaultSet)
+        db.remove('playsets', id)
+      })
+      return true
     }
     case 'exportSet': {
       const set = db.get('playsets', key())
@@ -868,28 +916,13 @@ async function command(w: BrowserWindow, op: string, p: unknown) {
       db.set('playsets', set.id, set)
       return set
     }
+    case 'loadSet':
     case 'launchSet': {
       const set = db.get('playsets', key())
       if (!set) throw Error('播放集不存在')
-      const resolved = resolveSet(set, db.list('apps'), db.list('models'))
-      if (resolved.issues.length) throw Error(resolved.issues.join('；'))
-      for (const m of db.list('models')) {
-        if (
-          !resolved.order.includes(m.workshopId!) &&
-          !resolved.mods.some((a) => a.meta.models.some((n) => n === m.id || n === m.workshopId))
-        )
-          continue
-        const paths = ['.param', '.bin'].map((ext) => db.modelPath(m) + ext)
-        if (!paths.every((path) => existsSync(path))) throw Error('文件丢失：' + m.name)
-        if ((await digest(paths)) !== m.hash) throw Error('模型文件已变化，请核实来源后重新导入：' + m.name)
-      }
-      const signal = AbortSignal.timeout(60000)
-      const { order, resources, slots, providers } = resolved
-      for (const mod of resolved.mods) {
-        await verifyPackage(db.modelDir, mod)
-        await activateMod(mod, { id: set.id, order, resources, slots, providers }, signal)
-      }
-      return '@' + set.id
+      await activatePlayset(set)
+      db.loadSet(set)
+      return playsetTarget(set)
     }
     case 'modelDir': {
       idle()
@@ -1014,6 +1047,7 @@ else {
         devices: []
       })
       db.set('envs', 'cpu', cpu)
+      await restorePlayset()
       ipcMain.handle('studio', async (e, op, payload) => {
         const w = BrowserWindow.fromWebContents(e.sender)
         if (

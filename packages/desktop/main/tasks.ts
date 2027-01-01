@@ -1,5 +1,5 @@
 import { app, nativeImage, utilityProcess } from 'electron'
-import { resolveSet, findModel } from '../../protocol/playsets'
+import { resolveSet, findModel, playsetTarget } from '../../protocol/playsets'
 import { verifyPackage } from './content'
 import { checkH3, executeH3, h3Library, outputFile, type GraphMedia } from './h3'
 import { h3Hash, needsProject } from './projects'
@@ -253,7 +253,8 @@ export class Tasks {
         current: true,
         hash: 'preview'
       }
-    const selected = data.app.startsWith('@') ? this.db.get('playsets', data.app.slice(1)) : undefined
+    const selected = data.app.startsWith('@') ? this.db.loadedSet : undefined
+    if (selected && data.app !== playsetTarget(selected)) throw Error('请先加载该播放集')
     const plan = selected ? resolveSet(selected, this.db.list('apps'), this.db.list('models')) : undefined
     if (plan?.issues.length) throw Error(plan.issues.join('；'))
     if (plan) {

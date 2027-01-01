@@ -1,13 +1,13 @@
 {
   "name": "ncnn-studio",
   "productName": "NCNN Studio",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Offline NCNN desktop studio and workshop",
   "author": "GIBEREZ",
   "private": true,
   "repository": "github:GIBEREZ/ncnn-studio",
   "homepage": "https://github.com/GIBEREZ/ncnn-studio",
-  "license": "BSD-3-Clause",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "main": ".local/out/main/index.js",
   "packageManager": "pnpm@11.25.0",
   "prettier": {

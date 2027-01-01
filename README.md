@@ -5,7 +5,7 @@
 <h1 align="center">NCNN Studio</h1>
 
 <p align="center">
-  <b>在本机运行 ncnn 模型，把多个 Mod 连成一张蓝图。</b><br>
+  <b>在本机运行 ncnn 模型，用 TypeScript 开发 Mod，再用蓝图把多个 Mod 连起来。</b><br>
   Windows x64 · 内置 CPU 推理 · 可选 Vulkan / CUDA · 无需 Python
 </p>
 
@@ -13,13 +13,14 @@
   <a href="https://github.com/GIBEREZ/ncnn-studio/stargazers"><img src="https://img.shields.io/github/stars/GIBEREZ/ncnn-studio?style=flat" alt="Stars"></a>
   <a href="https://github.com/GIBEREZ/ncnn-studio/releases/latest"><img src="https://img.shields.io/github/v/release/GIBEREZ/ncnn-studio" alt="Release"></a>
   <a href="https://github.com/GIBEREZ/ncnn-studio/releases"><img src="https://img.shields.io/github/downloads/GIBEREZ/ncnn-studio/total" alt="Downloads"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/GIBEREZ/ncnn-studio" alt="License"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-555" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.0/NCNN-Studio-0.1.0-x64-Setup.exe"><b>下载 Windows x64 安装包</b></a> ·
-  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.0">发行说明</a> ·
-  <a href="./docs/guide.zh.md">使用手册</a> ·
+  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/NCNN-Studio-0.1.2-x64-Setup.exe"><b>下载 Windows x64 安装包</b></a> ·
+  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.2">发行说明</a> ·
+  <a href="./docs/guide.zh.md">Mod 开发指南</a> ·
+  <a href="./docs/ui-api.zh.md">UI 接入 API</a> ·
   <a href="./README.en.md">English</a>
 </p>
 
@@ -35,18 +36,23 @@
 
 - ⚡ **从 CPU 开始**。导入 `.param` 和 `.bin`，拖入图片或输入张量，在会话里查看结果。
 - 🧩 **每个 Mod 一个工作区**。同一个 Mod 的会话收在一起。常用组合可以保存成播放集，排在最前面的 Mod 优先。
+- 🎛️ **切换播放集**。首次启动使用「默认播放集」，未启用任何项目时可直接推理。选择或编辑播放集后，点击「加载该播放集」使配置生效，或点击「启动播放集」同时进入工作台。重启后会恢复上次成功加载的配置。
 - 🔗 **用蓝图连接 Mod**。把一个输出接到多个输入，调整参考素材的顺序，随时查看中间结果。
 - 📦 **在本机管理模型**。代码和权重分别放进同一数字 ID 的 `mod_<ID>` 与 `model_<ID>` 文件夹。会话、蓝图和默认输出保存在程序旁的 `library/`。
 
 ## 🔥 版本动态
 
-**[v0.1.0](https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.0)** 首次独立发布，提供 Windows 桌面端、离线创意工坊、Mod SDK 和蓝图编辑器。Steam 创意工坊已保留接口，尚未接入在线服务。
+**[v0.1.2](https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.2)** · [下载最新版](https://github.com/GIBEREZ/ncnn-studio/releases/latest)
+
+播放集现在会记住上次加载的配置。创意工坊和我的应用会显示 Mod 许可证名称。新版还补充了 [UI 接入 API](./docs/ui-api.zh.md)，并将主程序、SDK 和第三方许可统一收录到根目录 [LICENSE](./LICENSE)。Steam 创意工坊尚未接入在线服务。
 
 ## 快速开始
 
-1. 下载 [Windows x64 安装包](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.0/NCNN-Studio-0.1.0-x64-Setup.exe)，选择当前用户可写的目录。本版未签名，可用 [SHA256SUMS.txt](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.0/SHA256SUMS.txt) 核对文件。
+### 运行模型
+
+1. 下载 [Windows x64 安装包](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/NCNN-Studio-0.1.2-x64-Setup.exe)，选择当前用户可写的目录。本版未签名，可用 [SHA256SUMS.txt](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/SHA256SUMS.txt) 核对文件。
 2. 打开 **模型库**，选择 ncnn 文本格式的 `.param` 和配套的 `.bin` 权重。第一次建议使用单输入、单输出模型。
-3. 在 **工作台** 选中模型，设置输入形状，按 **Ctrl+Enter** 运行。图片默认按 RGB 分通道排列并缩放到 0–1。模型需要其他预处理时，可以用 Mod 处理输入。
+3. 在 **工作台** 选中模型，设置输入形状，输入数据或拖入图片，按 **Ctrl+Enter** 运行。图片默认按 RGB 分通道排列并缩放到 0–1。模型需要其他预处理时，可以用 Mod 处理输入。
 
 <details>
 <summary>查看首次启动时的 CPU 工作台</summary>
@@ -54,6 +60,12 @@
 ![内置 CPU 环境下的 NCNN Studio 工作台](./docs/ui/home.png)
 
 </details>
+
+### 开发第一个 Mod
+
+打开 **开发者中心**，跟着 [Mod 开发指南](./docs/guide.zh.md) 做一个问候工具。这个示例无需模型，也不用额外安装开发工具。
+
+示例在 `manifest.json` 中定义问候语下拉框，在 `main.ts` 中用 `ctx.fields.greeting` 读取选项并返回会话文字。要添加滑块、复选框或蓝图端口，请参阅 [UI 接入 API](./docs/ui-api.zh.md)。
 
 ## 支持的工作方式
 
@@ -99,12 +111,29 @@ pnpm dev
 
 ## 文档
 
-- [使用和开发手册](./docs/guide.zh.md) · SDK 接入、播放集、存储与升级
-- [Mod SDK](./packages/sdk/index.d.ts) · [蓝图类型](./packages/protocol/blueprint.ts) · [命令行工具](./packages/cli/index.ts)
+- [Mod 开发指南](./docs/guide.zh.md) · 创建、调试、调用模型和打包分享
+- [UI 接入 API](./docs/ui-api.zh.md) · 布局、控件、输入输出和蓝图端口
+- [SDK 类型](./packages/sdk/index.d.ts) · [清单定义](./packages/protocol/index.ts) · [蓝图类型](./packages/protocol/blueprint.ts) · [命令行工具](./packages/cli/index.ts)
 - [MiniMax H3 Vulkan 示例 Mod](./packages/mods/mod_17757120441093120676) · 工作区界面和项目清单
 
 ## 致谢
 
 NCNN Studio 基于 [Tencent/ncnn](https://github.com/Tencent/ncnn) 和 [GIBEREZ/ncnn-cuda](https://github.com/GIBEREZ/ncnn-cuda) 构建。可选视频项目来自 [nihui/h3-ncnn-vulkan](https://github.com/nihui/h3-ncnn-vulkan)。
 
-NCNN Studio 使用 [BSD 3-Clause 许可证](./LICENSE)。[ncnn 图标与库](./assets/NCNN-LICENSE.txt)、第三方组件和模型权重沿用各自的许可证。
+## 授权方式
+
+Studio 主程序采用 **PolyForm Noncommercial 1.0.0**，源码公开。下表列出常见用途，许可全文和适用范围见根目录 [LICENSE](./LICENSE)。
+
+| 使用场景 | 授权方式 |
+| --- | --- |
+| 个人学习、娱乐 | 免费 |
+| 非商业科研、教学 | 免费 |
+| 社区非商业开发及分享免费 Mod | 免费 |
+| 企业内部商业生产 | 需要商业授权 |
+| 基于 Studio 提供收费服务 | 需要商业授权 |
+| 二次开发 Studio 并商业销售 | 需要商业授权 |
+| 商业发行独立 Mod | 开发者政策另行制定 |
+
+PolyForm 对教育机构、公共研究机构等列明的组织另有明确许可。超出免费许可范围的用途，请在使用前通过[项目主页](https://github.com/GIBEREZ/ncnn-studio)联系 GIBEREZ，取得书面商业授权。
+
+[Mod SDK](./packages/sdk) 保留 BSD-3-Clause，允许商用。独立 Mod 的许可由作者决定。使用 Studio 主程序开发、运行或捆绑销售时，仍需遵守主程序许可。ncnn、猫咪图标、H3、模型权重及其他第三方资源沿用各自许可。

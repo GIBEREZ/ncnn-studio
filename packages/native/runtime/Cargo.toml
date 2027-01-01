@@ -2,7 +2,7 @@
 name = "ncnn-runtime"
 version = "1.0.0"
 edition = "2021"
-license = "BSD-3-Clause"
+license = "PolyForm-Noncommercial-1.0.0"
 
 [dependencies]
 libloading = "0.8"

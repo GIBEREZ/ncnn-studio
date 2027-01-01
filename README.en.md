@@ -13,13 +13,14 @@
   <a href="https://github.com/GIBEREZ/ncnn-studio/stargazers"><img src="https://img.shields.io/github/stars/GIBEREZ/ncnn-studio?style=flat" alt="Stars"></a>
   <a href="https://github.com/GIBEREZ/ncnn-studio/releases/latest"><img src="https://img.shields.io/github/v/release/GIBEREZ/ncnn-studio" alt="Release"></a>
   <a href="https://github.com/GIBEREZ/ncnn-studio/releases"><img src="https://img.shields.io/github/downloads/GIBEREZ/ncnn-studio/total" alt="Downloads"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/GIBEREZ/ncnn-studio" alt="License"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-555" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.0/NCNN-Studio-0.1.0-x64-Setup.exe"><b>Download for Windows x64</b></a> ·
-  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.0">Release notes</a> ·
-  <a href="./docs/guide.zh.md">User guide (中文)</a> ·
+  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/NCNN-Studio-0.1.2-x64-Setup.exe"><b>Download for Windows x64</b></a> ·
+  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.2">Release notes</a> ·
+  <a href="./docs/guide.zh.md">Mod guide (中文)</a> ·
+  <a href="./docs/ui-api.zh.md">UI API (中文)</a> ·
   <a href="./README.md">简体中文</a>
 </p>
 
@@ -35,16 +36,17 @@
 
 - ⚡ **Start on the CPU.** Import a `.param` and `.bin` pair, drop in an image or enter a tensor, and inspect the result in a session.
 - 🧩 **Give each Mod a workspace.** Switch between projects without mixing their conversations. Save a group of Mods as a playset and put the highest priority one first.
+- 🎛️ **Switch playsets.** Studio starts with an empty default playset for direct inference. After selecting or editing a playset, choose **加载该播放集** (Load) to apply it or **启动播放集** (Launch) to also open the workspace. Studio restores the last successfully loaded configuration on restart.
 - 🔗 **Connect Mods with Blueprints.** Feed one output to several inputs, reorder references and inspect intermediate results without writing glue code.
 - 📦 **Keep your models local.** Code and weights live in separate folders with matching numeric IDs. Sessions, graphs and default outputs stay beside the app in `library/`.
 
 ## 🔥 News
 
-**[v0.1.0](https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.0)** brings the Windows desktop app, local Workshop, Mod SDK and Blueprint editor together in the first standalone release. The interface is in Simplified Chinese. Steam Workshop integration is still in development.
+**[v0.1.2](https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.2)** restores your last loaded playset on startup. Workshop and My Apps cards now display each Mod’s license. See the new [UI API guide](./docs/ui-api.zh.md) and the combined [LICENSE](./LICENSE) for the app, SDK and third-party components. The interface is in Simplified Chinese. Steam Workshop integration is still in development.
 
 ## Quick Start
 
-1. Download the [Windows x64 installer](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.0/NCNN-Studio-0.1.0-x64-Setup.exe) and choose a writable folder. This build is unsigned. Compare the file's SHA-256 with [SHA256SUMS.txt](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.0/SHA256SUMS.txt).
+1. Download the [Windows x64 installer](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/NCNN-Studio-0.1.2-x64-Setup.exe) and choose a writable folder. This build is unsigned. Compare the file's SHA-256 with [SHA256SUMS.txt](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/SHA256SUMS.txt).
 2. Open **模型库** (Model Library). Choose an ncnn text `.param` file and its matching `.bin` weights. Start with a single-input, single-output model.
 3. In **工作台** (Workbench), select the model, set the input shape and press **Ctrl+Enter**. For images, the default input is planar RGB scaled to 0–1. Use a Mod if your model needs different preprocessing.
 
@@ -99,7 +101,7 @@ Run `pnpm check` for type checking or `pnpm dist` to build the Windows installer
 
 ## Documentation
 
-- [User and developer guide (中文)](./docs/guide.zh.md) · SDK setup, playsets, storage and upgrades
+- [Mod guide (中文)](./docs/guide.zh.md) · [UI API (中文)](./docs/ui-api.zh.md)
 - [Mod SDK](./packages/sdk/index.d.ts) · [Blueprint types](./packages/protocol/blueprint.ts) · [CLI](./packages/cli/index.ts)
 - [Example Mod](./packages/mods/mod_17757120441093120676) · MiniMax H3 Vulkan workspace and manifest
 
@@ -107,4 +109,20 @@ Run `pnpm check` for type checking or `pnpm dist` to build the Windows installer
 
 Built on [Tencent/ncnn](https://github.com/Tencent/ncnn) and [GIBEREZ/ncnn-cuda](https://github.com/GIBEREZ/ncnn-cuda). The optional video project uses [nihui/h3-ncnn-vulkan](https://github.com/nihui/h3-ncnn-vulkan).
 
-NCNN Studio is distributed under the [BSD 3-Clause License](./LICENSE). The [ncnn logo and library](./assets/NCNN-LICENSE.txt), third-party components and model weights retain their respective licenses.
+## Licensing
+
+The Studio application is source-available under **PolyForm Noncommercial 1.0.0**. The root [LICENSE](./LICENSE) contains the full terms, component notices and license scopes.
+
+| Use | Authorization |
+| --- | --- |
+| Personal study and entertainment | Free |
+| Noncommercial research and teaching | Free |
+| Noncommercial development and sharing of free community Mods | Free |
+| Internal commercial production | Commercial license required |
+| Paid services using Studio | Commercial license required |
+| Developing Studio derivatives for commercial sale | Commercial license required |
+| Commercial distribution of independent Mods | Separate developer policy to be defined |
+
+PolyForm expressly permits use by certain organizations, including educational institutions and public research organizations. For uses outside the public license, contact GIBEREZ through the [project page](https://github.com/GIBEREZ/ncnn-studio) for written authorization before use.
+
+The [Mod SDK](./packages/sdk) remains available under BSD-3-Clause, including for commercial use. Independent Mod authors choose their own terms. Using or bundling the Studio host remains subject to its license. ncnn, its cat artwork, H3, weights and other third-party resources retain their respective licenses.

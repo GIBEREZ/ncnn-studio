@@ -1,3 +1,6 @@
+// Copyright 2026 GIBEREZ
+// SPDX-License-Identifier: BSD-3-Clause
+
 // NCNN Studio 1.0 — global types for the offline editor.
 // Optional manifest.blueprint inputs and outputs. A tensor or image travels
 // as an opaque handle, scoped to this run and explicitly wired nodes.

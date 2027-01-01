@@ -144,6 +144,8 @@ type Catalog = {
   hash?: string
   error?: string
 }
+const licenseName = (meta: Manifest) => meta.license?.trim() || '未声明许可'
+
 export function Workshop({ mine = false }: { mine?: boolean }) {
   const { s } = useUI()
   const [list, set] = useState<Catalog[]>([]),
@@ -237,6 +239,7 @@ export function Workshop({ mine = false }: { mine?: boolean }) {
                   {(a as Catalog).name} · 无效包
                 </div>
               )
+            const license = licenseName(m)
             const cur = s.apps.find((b) => b.current && b.meta.id === m.id)
             const same = cur && cur.hash === (example?.hash ?? a.hash)
             const available = same && cur.enabled
@@ -251,8 +254,13 @@ export function Workshop({ mine = false }: { mine?: boolean }) {
                   </span>
                   <div>
                     <h3>{m.name}</h3>
-                    <small>
-                      {m.author} · v{m.version}
+                    <small className="mod-meta">
+                      <span>
+                        {m.author} · v{m.version}
+                      </span>
+                      <bdi className="mod-license" title={'Mod 许可证 · ' + license}>
+                        {license}
+                      </bdi>
                     </small>
                   </div>
                 </div>
@@ -312,7 +320,7 @@ export function Workshop({ mine = false }: { mine?: boolean }) {
       {item && (
         <Modal title={item.meta.name} close={() => select(undefined)}>
           <p>
-            {item.meta.id} · {item.meta.author} · {item.meta.license || '未声明许可'}
+            {item.meta.id} · {item.meta.author} · {licenseName(item.meta)}
           </p>
           {details?.map((v) => (
             <div className="card" key={v.hash}>
@@ -665,8 +673,9 @@ export function Developer() {
         </div>
       </div>
       <p>
-        清单中 mode 可填 chat、window 或 workspace。使用 fields 配置控件，permissions 声明
-        inference、image、audio、storage。发布后修改内容需递增 version。
+        清单中 mode 可填 chat、window 或 workspace。用 fields 配置控件，permissions 声明
+        inference、image、audio、storage。用 license 填写卡片上显示的 Mod 许可证名称，例如 MIT 或
+        Apache-2.0。发布后修改内容需递增 version。
       </p>
       {ports && (
         <PortEditor

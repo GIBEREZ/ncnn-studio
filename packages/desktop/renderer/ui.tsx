@@ -12,6 +12,7 @@ import {
   type Extension,
   type Entry
 } from '../../protocol'
+import { playsetTarget } from '../../protocol/playsets'
 
 declare global {
   interface Window {
@@ -78,18 +79,30 @@ export function travel(direction: 'past' | 'future') {
   const other = direction === 'past' ? 'future' : 'past'
   update({ ...next, menu: '', [direction]: ui[direction].slice(0, -1), [other]: [...ui[other], current(ui)] })
 }
-export const go = (page: Page) => navigate({ ...current(useUI.getState()), page })
+export function go(page: Page) {
+  const ui = useUI.getState()
+  if (page === '工作台' && !popup) {
+    const target = playsetTarget(ui.s.loadedSet)
+    if (ui.appId !== target || ui.draft) return start(target)
+  }
+  navigate({ ...current(ui), page })
+}
 export function start(appId = '', session: string = crypto.randomUUID(), draft?: Project) {
   navigate({ appId, session, draft, page: '工作台' })
 }
 export async function newSession(target?: string) {
   const { s, page, appId } = useUI.getState()
   if (popup) return start(popup)
-  const id = target ?? (page === '工作台' ? appId : '')
-  if (!id || !s) return start()
-  if (id.startsWith('@') && s.playsets.some((p) => '@' + p.id === id)) {
+  if (!s) return start()
+  const loaded = playsetTarget(s.loadedSet)
+  const id = target ?? (page === '工作台' && !appId.startsWith('@') ? appId : loaded)
+  if (!id || id === loaded) return start(id)
+  if (id.startsWith('@')) {
     const launched = await perform<string>('launchSet', id.slice(1))
-    if (launched) start(launched)
+    if (launched !== undefined) {
+      await refresh()
+      start(launched)
+    }
     return
   }
   const app = s.apps.find((a) => a.current && a.enabled && a.meta.id === id)
@@ -97,7 +110,11 @@ export async function newSession(target?: string) {
   else start()
 }
 export async function refresh() {
-  update({ s: await api.state() })
+  const s = await api.state()
+  const first = !useUI.getState().s && !popup
+  if (first) update({ s, appId: playsetTarget(s.loadedSet) })
+  else update({ s })
+  if (first && s.playsetWarning) toast(s.playsetWarning, true)
 }
 let timer: number
 export function toast(msg: string, error = false) {

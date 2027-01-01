@@ -35,7 +35,7 @@ import {
 } from './ui'
 import { H3Workspace } from './project-ui'
 import { h3Id } from '../../protocol/h3'
-import { resolveSet } from '../../protocol/playsets'
+import { resolveSet, playsetTarget } from '../../protocol/playsets'
 import { manifest, taskActive, type Entry, type Manifest, type Request } from '../../protocol'
 
 // A raster of projected samples, using the same neutral values as the NCNN icon.
@@ -177,7 +177,9 @@ function Fields({
 export default function Workspace() {
   const { s, session, appId, draft, menu: dialog } = useUI()
   const ext = s.apps.find((a) => a.meta.id === appId && a.current && a.enabled)
-  const set = s.playsets.find((p) => '@' + p.id === appId)
+  const loaded = !!appId && appId === playsetTarget(s.loadedSet)
+  const set = loaded ? s.loadedSet : s.playsets.find((p) => '@' + p.id === appId)
+  const inactive = !!set && !loaded
   const plan = set && resolveSet(set, s.apps, s.models)
   const meta = draft ? manifest.parse(JSON.parse(draft.manifest)) : plan?.mods.length ? plan.meta : ext?.meta
   const model = s.models.find((m) => m.id === (plan?.slots.default || s.settings.model))
@@ -193,6 +195,7 @@ export default function Workspace() {
   const picker = useRef<HTMLInputElement>(null),
     end = useRef<HTMLDivElement>(null)
   const [sending, setSending] = useState(false)
+  const [loadingSet, setLoadingSet] = useState(false)
   const rows = useMemo(() => s.entries.filter((e) => e.session === session).reverse(), [s.entries, session])
   const apps = s.apps.filter((a) => a.enabled && a.current)
   const full = meta?.mode === 'workspace'
@@ -205,7 +208,7 @@ export default function Workspace() {
     [clip]
   )
   const usesModel = !meta || meta.permissions.includes('inference')
-  const missing = (!!appId && !meta && !plan) || !!plan?.issues.length
+  const missing = inactive || (!!appId && !meta && !plan) || !!plan?.issues.length
   const title = set?.name || meta?.name || model?.name || '开始一次本地推理'
   useEffect(() => {
     setInput(model?.inputs[0] || '')
@@ -339,7 +342,7 @@ export default function Workspace() {
           <h2>{meta.name}</h2>
           {plan ? (
             <div className="modSummary">
-              <p>已启动 · 第一位优先</p>
+              <p>{inactive ? '未加载' : '已加载'} · 第一位优先</p>
               {plan.order.map((n, i) => (
                 <div key={n}>
                   <small>{i + 1}</small>{' '}
@@ -389,10 +392,11 @@ export default function Workspace() {
           {!rows.length ? (
             <div className="hero">
               <Weave />
-              <h1>{missing ? (plan ? '播放集需要修复' : '应用已停用') : title}</h1>
+              <h1>{inactive ? title : missing ? (plan ? '播放集需要修复' : '应用已停用') : title}</h1>
               <p>
                 {missing
-                  ? plan?.issues.join(' · ') || '请在我的应用中重新启用'
+                  ? plan?.issues.join(' · ') ||
+                    (inactive ? '加载此播放集后可以继续会话' : '请在我的应用中重新启用')
                   : meta
                     ? meta.description || '输入内容，运行本地应用'
                     : model
@@ -424,6 +428,28 @@ export default function Workspace() {
           )}
         </div>
         <footer>
+          {inactive && (
+            <div className="line wrap">
+              <span className="grow truncate" title={set.name}>
+                「{set.name}」尚未加载
+              </span>
+              <button
+                className="btn compact"
+                disabled={loadingSet}
+                onClick={async () => {
+                  setLoadingSet(true)
+                  try {
+                    const target = await perform<string>('loadSet', set.id)
+                    if (target === '') start()
+                  } finally {
+                    setLoadingSet(false)
+                  }
+                }}
+              >
+                {loadingSet ? '正在加载' : '加载该播放集'}
+              </button>
+            </div>
+          )}
           <div className="composer">
             {clip && (
               <div className="line">
@@ -461,6 +487,7 @@ export default function Workspace() {
               </div>
             )}
             <textarea
+              disabled={inactive}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => {

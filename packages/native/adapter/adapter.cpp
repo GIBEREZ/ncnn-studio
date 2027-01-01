@@ -1,5 +1,5 @@
 // Copyright 2026 GIBEREZ
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 #include "adapter.h"
 #include <net.h>

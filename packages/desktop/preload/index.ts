@@ -68,7 +68,17 @@ const methods = [
   'exportSession',
   'folder'
 ]
-methods.push('bundle', 'attach', 'modelDir', 'saveSet', 'deleteSet', 'exportSet', 'importSet', 'launchSet')
+methods.push(
+  'bundle',
+  'attach',
+  'modelDir',
+  'saveSet',
+  'deleteSet',
+  'exportSet',
+  'importSet',
+  'loadSet',
+  'launchSet'
+)
 const api: API = {
   state: () => ipcRenderer.invoke('studio', 'state'),
   perform: (op, p) =>
