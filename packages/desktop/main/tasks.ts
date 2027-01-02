@@ -7,9 +7,12 @@ import { h3Settings } from '../../protocol/h3'
 import { existsSync } from 'node:fs'
 import {
   isMedia,
+  component,
+  checkPin,
   mergedRefs,
   planGraph,
   type Graph,
+  type TensorFeeds,
   type BlueprintPlan
 } from '../../protocol/blueprint'
 import { runGraph, type NodeInput } from './blueprint-run'
@@ -196,13 +199,14 @@ export class Tasks {
   constructor(
     private db: Store,
     private engines: Engines,
-    private notify: () => void
+    private notify: () => void,
+    private say?: (item: Installed, text: string) => void
   ) {}
   get active() {
     return this.waiting.length + this.running.size
   }
-  runBlueprint(graph: Graph, image?: string) {
-    const plan = planGraph(graph, this.db.list('apps'), this.db.list('models'))
+  runBlueprint(graph: Graph, image?: string, agent?: { feeds: TensorFeeds; active: string[] }) {
+    const plan = planGraph(graph, this.db.list('apps'), this.db.list('models'), agent?.feeds, agent?.active)
     const videoSteps = plan.steps.filter((s) => s.spec.h3)
     if (videoSteps.some((s) => s.mod?.hash !== h3Hash)) throw Error(needsProject)
     const media = plan.steps.filter((s) => isMedia(s.node.mod))
@@ -557,9 +561,18 @@ export class Tasks {
           : undefined
       if (data.audio && audio)
         tensors.set(audio.handle, { name: 'audio', shape: [audio.samples], values: data.audio })
+      const controls: Request['fields'] = Object.create(null)
+      if (!input && meta.blueprint) {
+        for (const pin of component(meta).inputs) {
+          if (pin.type === 'tensor' || isMedia(pin.type)) continue
+          const value = pin.key === 'prompt' ? data.prompt : data.fields[pin.key]
+          checkPin(pin, value)
+          if (value !== undefined) controls[pin.key] = value
+        }
+      }
       const ctx = {
         audio,
-        inputs: input?.values,
+        inputs: input?.values ?? (meta.blueprint ? controls : undefined),
         prompt: input ? String(input.values.prompt ?? '') : data.prompt,
         fields: input?.values ?? data.fields,
         image: meta.permissions.includes('image') ? source?.getSize() : undefined,
@@ -609,6 +622,10 @@ export class Tasks {
           .trim()
       }
       const raw = await guest(compile(mod.code), ctx, call, signal)
+      if (mod.meta.companion && !data.draft) {
+        const message = z.object({ text: z.string() }).safeParse(raw)
+        if (message.success) this.say?.(mod, message.data.text)
+      }
       if (mod.hash === h3Hash && task.h3) {
         const { h3 } = z.object({ h3: z.object({ prompt: z.string().min(1).max(8000) }) }).parse(raw)
         this.engines.close()
@@ -664,6 +681,25 @@ export class Tasks {
         this.save(task)
         return clip.video ? { text, outputs: { video: clip.id } } : { text }
       }
+      if (!input && meta.blueprint?.outputs) {
+        const result = z
+          .object({ outputs: z.record(z.string(), z.union([z.string(), z.boolean(), z.number()])) })
+          .safeParse(raw)
+        if (result.success) {
+          const lines: string[] = []
+          const view = response.parse(raw)
+          for (const pin of component(meta).outputs) {
+            const value = result.data.outputs[pin.key]
+            if (value === undefined) continue
+            checkPin(pin, value)
+            if (pin.type === 'image') view.image = String(value)
+            else if (pin.type === 'tensor') view.tensor = String(value)
+            else lines.push(pin.label + ' · ' + String(value))
+          }
+          if (lines.length) view.text ??= lines.join('\n').slice(0, 262144)
+          return view
+        }
+      }
       return raw
     }
     if (graph) {
@@ -673,6 +709,14 @@ export class Tasks {
         signal,
         notify: () => this.save(task),
         invoke,
+        feed: ({ shape, data }) => {
+          const handle = randomUUID()
+          const values = new Float32Array(data)
+          used += values.byteLength
+          if (used > 192 << 20) throw Error('张量缓存超过上限')
+          tensors.set(handle, { name: 'input', shape, values })
+          return handle
+        },
         tensor: (h, preview) => {
           if (preview && tensors.has(h)) return tensors.get(h)!
           return lookup(h)

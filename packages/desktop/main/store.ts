@@ -17,6 +17,7 @@ import { taskActive } from '../../protocol'
 import { defaultSet } from '../../protocol/playsets'
 export type Installed = Extension & { code: string }
 interface Tables {
+  agent: { endpoint: string; enabled: boolean; publications: Record<string, string> }
   blueprints: Graph
   sdkReleases: import('../../protocol/sdks').Release
   sdkFiles: import('../../protocol/sdks').Downloaded

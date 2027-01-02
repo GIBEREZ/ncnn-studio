@@ -1,0 +1,245 @@
+.setManager {
+  --inset: clamp(18px, 2vw, 38px);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.setHead,
+.setFooter,
+.setFlow {
+  padding-inline: var(--inset);
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.setHead,
+.setFooter {
+  flex-shrink: 0;
+}
+.setControls {
+  margin-top: 19px;
+}
+.setManager .actions {
+  gap: 6px;
+}
+.setManager .setManagement {
+  gap: 1px;
+}
+.setChoice {
+  width: clamp(200px, 22vw, 340px);
+  min-width: 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  padding: 9px 12px;
+  background: var(--base);
+}
+.setActions {
+  margin-left: auto;
+}
+.setOverview {
+  margin: 17px 0 12px;
+}
+.setManager .setOverview .filter {
+  margin-left: auto;
+}
+.setOverview input[type='search'] {
+  height: 33px;
+  min-width: 0;
+  width: clamp(120px, 13vw, 230px);
+  font-size: 13px;
+}
+.setCount,
+.setStatus small {
+  display: inline-flex;
+  align-items: center;
+  background: var(--sub);
+  color: var(--muted);
+  font-size: 12px;
+  padding: 3px 11px;
+  border-radius: 99px;
+}
+.setPriority {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-height: 42px;
+}
+.setPriority svg {
+  color: var(--muted);
+  width: 16px;
+}
+.setFlow {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+.setNotice {
+  background: var(--sub);
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-top: 12px;
+  max-height: 105px;
+  overflow: auto;
+}
+.setRow {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.1vw, 20px);
+  padding-block: 13px;
+}
+.setRow[draggable='true'] {
+  cursor: grab;
+}
+.setRow[draggable='true']:active {
+  cursor: grabbing;
+}
+.setRow.dim :is(.setItemInfo, .setIndex) {
+  color: var(--muted);
+}
+.setRow.dim .setThumb {
+  opacity: 0.55;
+}
+.setRow .setThumb {
+  flex: none;
+}
+.setIndex {
+  flex: none;
+  width: 3ch;
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.setName,
+.setWarning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.setName h3,
+.setItemInfo small,
+.setStatus strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setName h3 {
+  font-size: 16px;
+}
+.setItemInfo small {
+  display: block;
+  margin-top: 6px;
+}
+.setWarning {
+  font-size: 12px;
+  color: var(--muted);
+  gap: 4px;
+}
+.setWarning svg {
+  width: 15px;
+}
+.setList[data-compact='true'] .setRow {
+  padding-block: 7px;
+}
+.setList[data-compact='true'] .setItemInfo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.setList[data-compact='true'] .setName {
+  min-width: 0;
+}
+.setList[data-compact='true'] small {
+  margin: 0;
+  max-width: 45%;
+}
+.setRowTools {
+  opacity: 0;
+}
+.setRow:hover .setRowTools,
+.setRow:focus-within .setRowTools {
+  opacity: 1;
+}
+.setToggle {
+  flex: none;
+  padding-block: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.setToggle i {
+  display: inline-flex;
+  width: 36px;
+  height: 21px;
+  padding: 3px;
+  border-radius: 30px;
+  background: var(--muted);
+}
+.setToggle i::before {
+  content: '';
+  width: 15px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform 0.15s;
+}
+.setToggle[aria-checked='true'] {
+  color: var(--ink);
+  font-weight: 550;
+}
+.setToggle[aria-checked='true'] i {
+  background: var(--ink);
+}
+.setToggle[aria-checked='true'] i::before {
+  transform: translateX(15px);
+}
+.setConflicts {
+  margin-block: 10px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.setConflicts .line {
+  padding-block: 5px;
+  overflow-wrap: anywhere;
+}
+.setFooter {
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.setStatus {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.setStatus strong {
+  color: var(--ink);
+}
+@media (max-width: 1090px) {
+  .setActions .btn span {
+    display: none;
+  }
+  .setManager .setRowTools {
+    gap: 0;
+  }
+  .setControls .btn {
+    padding-inline: 9px;
+  }
+  .setManager .setStatus {
+    gap: 6px;
+  }
+}
+@media (max-height: 700px) {
+  .setControls {
+    margin-top: 10px;
+  }
+  .setOverview {
+    margin-block: 9px;
+  }
+  .setFooter {
+    padding-block: 9px;
+  }
+}

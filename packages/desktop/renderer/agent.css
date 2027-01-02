@@ -1,0 +1,55 @@
+.agentMark {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 13px;
+  width: 44px;
+  height: 44px;
+  font: bold 22px monospace;
+}
+.agentCard details {
+  padding: 11px 0 0;
+  border-top: 1px solid var(--line);
+}
+.agentCard summary {
+  font-weight: 550;
+}
+.agentCard summary code {
+  display: inline;
+  color: var(--ink);
+  font-size: 13px;
+}
+.agentCard summary small {
+  margin-left: 12px;
+  font-weight: 400;
+}
+.agentCard pre {
+  white-space: pre-wrap;
+  max-height: 270px;
+  overflow: auto;
+  background: var(--base);
+  padding: 13px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.agentCard select {
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.agentCard p {
+  white-space: pre-line;
+}
+.agentCard :is(small, summary, span, strong) {
+  overflow-wrap: anywhere;
+}
+.agentCard label {
+  cursor: pointer;
+}
+.agentCard label input {
+  accent-color: var(--ink);
+  width: 16px;
+  height: 16px;
+}

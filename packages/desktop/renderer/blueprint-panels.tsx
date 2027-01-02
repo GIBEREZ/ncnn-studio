@@ -213,7 +213,7 @@ export function PinSettings({ graph: g, id, side, table, save: set, close, pick,
           return (
             <div key={p.key} className="bpField">
               <div className="line">
-                <strong className="grow">
+                <strong className="grow" title={p.description || p.field?.description}>
                   {p.label}
                   {p.required ? ' *' : ''}
                 </strong>

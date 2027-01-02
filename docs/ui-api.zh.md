@@ -127,3 +127,103 @@ const id = await window.studio.perform('run', {
 请求字段见 [Request](../packages/protocol/index.ts)，可用操作见[预加载脚本](../packages/desktop/preload/index.ts)。
 
 [H3 工作区](../packages/mods/mod_17757120441093120676/workspace.tsx)是官方特例。Studio 会[校验项目文件](../packages/desktop/main/projects.ts)，再由[界面加载器](../packages/desktop/renderer/project-ui.tsx)传入 `fields`、`params` 和 `playset`。仅把 `mode` 设为 `workspace` 不会加载自定义页面。
+
+## 统一组件协议 v1
+
+在 `manifest.json` 中声明 `fields` 和可选的 `blueprint` 即可。工作区、蓝图、CLI 和 MCP 读取[同一份组件定义](../packages/protocol/blueprint.ts)。Mod 继续使用 `sdkVersion: 1` 和原来的默认导出函数，无需引入 MCP 依赖、启动服务或为每个 Agent 写代码。
+
+### 字段和端口
+
+| 声明 | 对应输入 | 省略时的值 |
+| --- | --- | --- |
+| `text` | 字符串 | 空字符串 |
+| `select` | 字符串枚举 | 第一项 |
+| `number`、`slider` | 数字，受 `min` 和 `max` 限制 | `min` 或 0 |
+| `checkbox` | 布尔值 | `false` |
+| `image` 端口 | 蓝图连线或共享图片的 UUID | 无 |
+| `tensor` 端口 | 蓝图连线或含 `shape`、`data` 的对象 | 无 |
+
+- 字段 `value` 优先于上表的默认值。数字的 `step` 用作控件步长和工具提示。字段与端口可填写可选的 `description`，最长 300 个 UTF-16 代码单元。
+- 未声明 `blueprint.inputs` 时生成 `prompt`、各字段和已获权的图片输入。明确声明端口时，按端口顺序合并同键同类型的控件，再追加未列出的字段。提示词请使用保留键 `prompt`。自定义标量端口会生成工作区控件。图片需要 `image` 权限，原始张量通过蓝图或 MCP 传入。
+- 每个方向最多显式声明 24 个端口。同一方向内 `key` 唯一。MCP 要求显式传入标为 `required` 的端口，拒绝未知参数。张量限 1 至 4 维，元素总数与形状乘积必须相等，最多 16,384 个有限 FP32 值。Mod 通过 `ctx.inputs` 获得本次执行的句柄，外部不能指定内部句柄。
+- 标量值可从 `ctx.fields` 读取。蓝图与 MCP 使用相同执行器，输入也会进入 `ctx.inputs`。普通工作区按显式蓝图声明提供标量 `ctx.inputs`。返回自定义端口时使用 `outputs`，键名和类型需要与声明相符。未声明输出端口时沿用 `text` 及推理权限对应的 `tensor`、`image`。
+
+下面的片段可以加入已有清单。蓝图中的「增益」滑块会同时成为 MCP 的数值参数。
+
+```json
+{
+  "fields": [
+    { "key": "gain", "label": "增益", "type": "slider", "min": 0, "max": 2, "step": 0.25, "value": 1 }
+  ],
+  "blueprint": {
+    "inputs": [
+      { "key": "value", "label": "输入值", "type": "number", "required": true }
+    ],
+    "outputs": [
+      { "key": "product", "label": "乘积", "type": "number", "required": true }
+    ]
+  }
+}
+```
+
+在 `main.ts` 中只实现一次计算。
+
+```ts
+export default function run(ctx: StudioInput): StudioResult {
+  const product = Number(ctx.fields.value) * Number(ctx.fields.gain)
+  return { text: String(product), outputs: { product } }
+}
+```
+
+使用 `pnpm studio describe <Mod目录>` 预览[生成的工具名称和输入定义](../packages/protocol/agent.ts)。传入 `{"value":4,"gain":0.75}` 后，查询完成的任务可在 `outputs` 中读到端口 `product` 的数值 3。
+
+## Codex 与 MCP
+
+1. 打开 Studio，在「我的应用」导入可信 Mod。进入「播放集」添加并启用它，点击「加载该播放集」。仅保存编辑不会改变当前服务。
+2. 打开「Agent 集成」，点击「开启 MCP 服务」和「测试连接」。本地自检使用同一套 STDIO 启动参数，检查握手和工具发现。它不会启动模型或发送推理请求。
+3. 点击「接入 Codex」并核对弹窗。自动方式使用 Windows 当前用户目录下的 `Programs/OpenAI/Codex/bin/codex.exe` 执行 `codex mcp add`。如果未检测到 CLI，展开「查看手动配置」，复制到 Codex 的 `config.toml`。请先备份自定义配置，遇到同名服务需先核对。详见 [Codex MCP 配置](https://developers.openai.com/codex/mcp/)。
+4. 保持 Studio 运行，在 Codex 新会话里要求「查看 ncnn_studio 的可用工具，调用问候工具向小林说早上好，再查询结果」。第一次运行请在 Studio 确认。工具列表变更会发送 MCP 通知，若客户端缓存列表，可重新打开会话。
+5. 移动安装目录前可点「移除配置」，移动后重新接入。关闭服务会断开所有客户端并清空临时授权。已提交的任务仍由 Studio 管理，可在任务中心停止。
+
+### 工具清单
+
+| 名称 | 参数及用途 |
+| --- | --- |
+| `studio_status` | 空对象，返回已加载播放集、工具名、依赖问题和确认状态 |
+| `studio_assets` | 空对象，返回明确共享的素材 ID、类型和文件名 |
+| `mod_<数字ID>` | 按组件定义校验输入，提交单个组件任务，返回 `taskId` |
+| `flow_<去掉连字符的蓝图UUID>` | 运行用户显式发布的蓝图副本，返回 `taskId` |
+| `studio_task` | 传入 `{"taskId":"任务UUID"}`，返回状态、进度、耗时和输出 |
+| `studio_cancel` | 传入相同的任务 ID 请求取消，随后查询最终状态 |
+
+组件和蓝图异步执行。请按需查询直到 `done` 为真，再检查 `status`。数字、开关和文本保留类型，张量返回形状与前 32 个元素的预览，图片和视频返回输出文件名。文件保存在 Studio 管理的输出位置。服务只允许查询或取消本次开启期间由该服务提交的最近 1,024 个任务。
+
+### 发布蓝图
+
+在「任务中心」保存蓝图，在「Agent 集成 → 蓝图工具」点击「发布为 MCP 工具」。只发布自己信任的蓝图，调用会使用该版已绑定的素材、模型和输出位置。未连入上游的文本输入节点会生成 `text_N` 参数，N 是该节点在蓝图节点数组中从 1 起算的位置。省略时沿用原值，调用传入的文本不会修改保存的蓝图。编辑后需要重新发布。停用某个所需 Mod 并重新加载播放集后，相关工具会撤下。
+
+### 素材与 H3
+
+在「共享素材」中选择图片、音频、视频或 LoRA。每次服务最多共享 64 个文件。Mod 图片端口接收图片 UUID。H3 的 `refs` 接收 `{id,kind}` 数组，`loras` 接收 `{id,scale,enabled}` 数组。不能直接传入磁盘路径或权重目录。取消共享会阻止后续直接调用继续使用该引用，已发布蓝图中的绑定需单独取消发布。
+
+安装并加载 MiniMax H3 Vulkan 后，`mod_17757120441093120676` 会提供 `t2va`、`fl2va`、`ref2va` 三种模式。它使用本机 H3 权重和输出设置，生成参数默认值见工具定义。先传入 `{"prompt":"一只白猫","mode":"t2va","width":512,"height":480,"frames":22}` 预估内存。需要实际生成视频时显式传入 `"estimate": false`。种子是十进制字符串。
+
+### 本地通信和权限
+
+- Studio 默认关闭 MCP。开关、通道标识、发布的蓝图版本保存在本地库。STDIO 桥接程序经 Windows 命名管道连接运行中的 Studio，不监听 HTTP 端口。单条 JSON-RPC 输入最多 1 MiB。协议参阅 [MCP 工具](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。
+- 共用本地通道的客户端能读取工具说明、已共享素材名称和调用结果。配置仅交给可信客户端。云端 Agent 可能向服务商传输这些内容。Studio 不提供任意文件访问、安装 Mod、修改系统配置或执行命令的 MCP 工具。
+- 默认逐次确认运行。勾选自动运行会授权本次服务的全部连接。切换播放集、工具集改变、关闭服务或退出会恢复逐次确认。自动运行可能占用显存、生成文件或读写已授权的 Mod 存储。
+- CLI 可用 Node 运行安装目录的 `resources/engine/studio.cjs`。命令参数依次是手动配置 `args` 的第二项、`list` 或 `call`、工具名和一个 JSON 对象。开发环境使用 `packages/cli/studio.cjs`。留空操作名时进入 STDIO 模式。
+
+## 独立桌宠窗口
+
+普通 `mode: "window"` 会打开独立的 Studio 工作台小窗。再声明 `companion` 后，宿主创建透明、无边框、默认置顶的桌宠窗口。宿主管理位置、菜单和生命周期。Mod 不能调用 Electron、注入 HTML 或自行创建任意子窗口。
+
+| 字段 | 内容 |
+| --- | --- |
+| `companion.idle`、`blink`、`happy` | 每帧 24 行，每行 24 个字符。点表示透明，0 至 7 为由深到浅的灰阶 |
+| `companion.greetings` | 单击时循环显示的 1 至 12 句短语，每句最多 48 个 UTF-16 代码单元 |
+
+在「我的应用」打开桌宠，或将它加入播放集、启用并加载。单击互动，按住拖动，右键可切换置顶、返回主窗口或关闭。主窗口最小化时桌宠继续显示，关闭主窗口或停用 Mod 时桌宠同步退出。手动关闭后可从工作区重新打开。每个 Mod 最多一个桌宠窗口，同时最多 8 个。加载的播放集在下次启动恢复成功时也会恢复桌宠。
+
+当窗口已打开时，Mod 返回的 `text` 会显示在气泡中，最多显示 48 个 UTF-16 代码单元。

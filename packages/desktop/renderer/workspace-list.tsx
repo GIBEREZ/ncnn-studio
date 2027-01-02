@@ -13,7 +13,7 @@ import {
 import type { Session, State } from '../../protocol'
 import { playsetTarget } from '../../protocol/playsets'
 import { h3Id } from '../../protocol/h3'
-import { newSession, start, useUI } from './ui'
+import { newSession, start, useUI, openApp } from './ui'
 
 type Group = { id: string; name: string; status?: string; sessions: Session[] }
 
@@ -77,7 +77,7 @@ export function WorkspaceList({ running }: { running: Set<string> }) {
 }
 
 function WorkspaceGroup({ group, running }: { group: Group; running: Set<string> }) {
-  const { session, page, appId, fold } = useUI()
+  const { s, session, page, appId, fold } = useUI()
   const { id, name, sessions, status } = group
   const selected = page === '工作台' && id === appId && sessions.some((row) => row.id === session)
   const current = selected || (page === '工作台' && !!id && id === appId)
@@ -100,6 +100,8 @@ function WorkspaceGroup({ group, running }: { group: Group; running: Set<string>
   }, [current, selected, session])
   function open() {
     collapse(false)
+    const pet = s.apps.find((a) => a.meta.id === id && a.meta.companion && a.enabled && a.current)
+    if (pet) return openApp(pet)
     if (sessions.length) start(id, sessions[0].id)
     else if (!status) void newSession(id)
   }

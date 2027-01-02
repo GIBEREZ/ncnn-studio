@@ -6,6 +6,8 @@ files:
   - .local/out/**/*
   - package.json
 extraResources:
+  - from: packages/cli/studio.cjs
+    to: engine/studio.cjs
   - from: .local/bundle
     to: engine
     filter:

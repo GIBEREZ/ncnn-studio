@@ -39,6 +39,8 @@ import { requestSdk } from './sdk-network'
 import { setupVideo } from './video'
 import { readMeters, stopMeters } from './meters'
 import { prepareLibrary } from './library'
+import { Companions } from './companion'
+import { AgentService } from './agent'
 import { Store, type Installed } from './store'
 import { Engines, digest, engineDir } from './runtime'
 import { Tasks, compile, activateMod } from './tasks'
@@ -65,6 +67,8 @@ const notify = () => send('studio:change')
 let db: Store, tasks: Tasks, engines: Engines
 let rootWindow: BrowserWindow | undefined
 let sdkDownloads: SdkDownloads
+let pets: Companions | undefined
+let agent: AgentService | undefined
 let hub: ModelHub
 let pulling: AbortController | undefined
 let projectWork: ReturnType<typeof pullExample> | undefined
@@ -129,6 +133,7 @@ function windowFor(extension?: Installed) {
       devTools: !app.isPackaged
     }
   })
+  if (!extension) w.once('closed', () => pets?.close())
   w.setMenu(null)
   const web = w.webContents
   const id = web.id
@@ -181,6 +186,7 @@ async function install(
     meta.author + ' · ' + meta.id + ' · v' + meta.version,
     '工坊 ID：' + num + (meta.workshopId ? ' （包声明）' : ' （离线）'),
     meta.description,
+    ...(meta.companion ? ['独立桌宠窗口 · 加载含此组件的播放集时自动显示，可右键关闭。'] : []),
     ...(projectDir ? ['项目目录 ' + projectDir] : []),
     ...(native
       ? [
@@ -431,6 +437,10 @@ async function command(w: BrowserWindow, op: string, p: unknown) {
     return e
   }
   switch (op) {
+    case 'agent': {
+      if (w !== rootWindow || !agent) throw Error('仅主窗口可以管理 Agent')
+      return agent.manage(w, p)
+    }
     case 'sdkState':
       return sdkDownloads.state()
     case 'sdkRefresh':
@@ -754,7 +764,8 @@ async function command(w: BrowserWindow, op: string, p: unknown) {
     case 'launch': {
       const item = installed()
       if (!item.current || !item.enabled) throw Error('请先启用')
-      windowFor(item)
+      if (item.meta.companion) pets?.show(item)
+      else windowFor(item)
       break
     }
     case 'publish':
@@ -879,6 +890,17 @@ async function command(w: BrowserWindow, op: string, p: unknown) {
           if (f) await rm(join(db.root, 'outputs', f), { force: true })
       break
     }
+    case 'playsetPackageSizes': {
+      // Only inspect installed .napp files, never walk the model or project directories.
+      const root = db.modelDir
+      const sizes: Record<string, number | null> = {}
+      for (const app of db.list('apps')) {
+        if (!app.current || !app.workshopId) continue
+        const file = await lstat(packagePath(root, app)).catch(() => undefined)
+        sizes[app.workshopId] = file?.isFile() ? file.size : null
+      }
+      return sizes
+    }
     case 'saveSet': {
       const value = playset.parse(p)
       if (value.id === defaultSet.id && value.name !== defaultSet.name) throw Error('默认播放集不能重命名')
@@ -905,7 +927,8 @@ async function command(w: BrowserWindow, op: string, p: unknown) {
     case 'exportSet': {
       const set = db.get('playsets', key())
       if (!set) throw Error('未找到播放集')
-      return save(w, 'playset-' + set.id + '.nplay', JSON.stringify(set, null, 2))
+      // Export every saved row, including disabled and unresolved items, without app or model data.
+      return save(w, 'playset-' + set.id + '.nplay', JSON.stringify(playset.parse(set), null, 2))
     }
     case 'importSet': {
       const file = await select(w, '导入播放集', ['nplay'])
@@ -922,6 +945,7 @@ async function command(w: BrowserWindow, op: string, p: unknown) {
       if (!set) throw Error('播放集不存在')
       await activatePlayset(set)
       db.loadSet(set)
+      pets?.sync(true)
       return playsetTarget(set)
     }
     case 'modelDir': {
@@ -974,6 +998,8 @@ else {
       event.preventDefault()
       return
     }
+    pets?.close()
+    agent?.stop()
     stopMeters()
     tasks?.shutdown()
     // Give the runner time to release mapped weight pages and remove its job directory.
@@ -1028,7 +1054,12 @@ else {
       setupVideo(db)
       sdkDownloads = new SdkDownloads(db, requestSdk)
       engines = new Engines(root, (line) => send('studio:log', line))
-      tasks = new Tasks(db, engines, notify)
+      pets = new Companions(db, () => {
+        rootWindow?.restore()
+        rootWindow?.show()
+        rootWindow?.focus()
+      })
+      tasks = new Tasks(db, engines, notify, (item, text) => pets?.say(item, text))
       session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false))
       session.defaultSession.setPermissionCheckHandler(() => false)
       if (!dev)
@@ -1048,6 +1079,13 @@ else {
       })
       db.set('envs', 'cpu', cpu)
       await restorePlayset()
+      agent = new AgentService(
+        db,
+        tasks,
+        () => rootWindow,
+        () => changingLibrary || draining
+      )
+      await agent.start()
       ipcMain.handle('studio', async (e, op, payload) => {
         const w = BrowserWindow.fromWebContents(e.sender)
         if (
@@ -1083,7 +1121,16 @@ else {
         } finally {
           if (exclusive) changingLibrary = false
           if (
+            exclusive &&
+            !['loadSet', 'launchSet', 'saveSet'].includes(op) &&
+            rootWindow &&
+            !rootWindow.isDestroyed()
+          )
+            pets?.sync(false)
+          if (exclusive || op === 'saveBlueprint' || op === 'deleteBlueprint') agent?.refresh()
+          if (
             ![
+              'agent',
               'modelSummary',
               'modelOpen',
               'projectView',
@@ -1103,6 +1150,8 @@ else {
               'windowMenu',
               'photo',
               'catalog',
+              'playsetPackageSizes',
+              'exportSet',
               'loadDraft',
               'sdk',
               'edit',
@@ -1118,6 +1167,7 @@ else {
         }
       })
       rootWindow = windowFor()
+      pets.sync(true)
     })
     .catch((err) => {
       dialog.showErrorBox('NCNN Studio 启动失败', String(err))

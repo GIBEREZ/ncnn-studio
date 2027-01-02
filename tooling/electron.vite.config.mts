@@ -25,7 +25,9 @@ export default defineConfig({
   preload: {
     build: {
       outDir: output('preload'),
-      rollupOptions: { input: { index: resolve(src + 'preload/index.ts') } }
+      rollupOptions: {
+        input: { index: resolve(src + 'preload/index.ts'), companion: resolve(src + 'preload/companion.ts') }
+      }
     }
   },
   renderer: {

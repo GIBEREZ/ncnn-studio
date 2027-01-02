@@ -12,6 +12,7 @@ export const field = z
   .object({
     key: id,
     label: z.string().min(1).max(60),
+    description: z.string().max(300).optional(),
     type: z.enum(['text', 'number', 'slider', 'select', 'checkbox']),
     options: z.array(z.string().max(50)).min(1).max(100).optional(),
     min: z.number().optional(),
@@ -26,15 +27,26 @@ export const workshopNumber = z
   .string()
   .regex(/^[1-9][0-9]{0,19}$/)
   .refine((s) => (s.length === 20 ? s <= '18446744073709551615' : s.length < 20), 'ID 超出 uint64')
+export const maxPlaysetItems = 128
 export const playset = z
   .object({
     id: z.string().uuid(),
     name: z.string().trim().min(1).max(60),
-    items: z.array(z.object({ id: workshopNumber, enabled: z.boolean() }).strict()).max(128)
+    items: z.array(z.object({ id: workshopNumber, enabled: z.boolean() }).strict()).max(maxPlaysetItems)
   })
   .strict()
   .refine((p) => new Set(p.items.map((m) => m.id)).size === p.items.length, '同一播放集不能重复添加同一作品')
 export type Playset = z.infer<typeof playset>
+const frame = z.array(z.string().regex(/^[.0-7]{24}$/)).length(24)
+export const companion = z
+  .object({
+    idle: frame,
+    blink: frame,
+    happy: frame,
+    greetings: z.array(z.string().min(1).max(48)).min(1).max(12)
+  })
+  .strict()
+export type Companion = z.infer<typeof companion>
 export const manifest = z
   .object({
     id,
@@ -62,9 +74,11 @@ export const manifest = z
       .refine((list) => new Set(list.map((f) => f.key)).size === list.length, '参数名称重复')
       .default([]),
     placeholder: z.string().max(120).optional(),
-    blueprint: blueprintPorts.optional()
+    blueprint: blueprintPorts.optional(),
+    companion: companion.optional()
   })
   .strict()
+  .refine((m) => !m.companion || m.mode === 'window', '桌宠需要 window 模式')
 export type Manifest = z.infer<typeof manifest>
 export type Device = { backend: number; index: number; name: string; check?: string }
 export type Environment = { id: string; name: string; root: string; devices: Device[]; version: string }
@@ -112,7 +126,7 @@ export type Entry = {
   video?: string
   // Assigned only by the host when an H3 job is queued. Omitted for portable, library-relative output.
   videoFolder?: string
-  layers?: { name: string; text: string; node?: string }[]
+  layers?: { name: string; text: string; node?: string; port?: string; type?: string }[]
   id: string
   session: string
   prompt: string

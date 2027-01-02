@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
-import { draft } from '../protocol'
+import { draft, manifest } from '../protocol'
+import { modTool } from '../protocol/agent'
+import { appNumber } from '../desktop/main/content'
 import { pack, unpack } from '../desktop/main/workshop'
 import ts from 'typescript'
 
@@ -27,6 +29,11 @@ try {
         )
       )
       console.log(dir)
+      break
+    }
+    case 'describe': {
+      const meta = manifest.parse(JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')))
+      console.log(JSON.stringify(modTool(meta, appNumber(meta)).tool, null, 2))
       break
     }
     case 'pack':
@@ -67,7 +74,7 @@ try {
       break
     }
     default:
-      console.log('pnpm studio init|check|pack <目录> [输出.napp]\npnpm studio inspect <文件.napp>')
+      console.log('pnpm studio init|check|describe|pack <目录> [输出.napp]\npnpm studio inspect <文件.napp>')
   }
 } catch (e) {
   console.error(e instanceof Error ? e.message : String(e))

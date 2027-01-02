@@ -25,6 +25,7 @@ type Hooks = {
   task: Entry
   signal: AbortSignal
   notify: () => void
+  feed?: (data: { shape: number[]; data: number[] }) => string
   image: (node: Vertex) => string
   tensor: (handle: string, preview?: boolean) => Input
   invoke: (mod: Installed, input: NodeInput) => Promise<unknown>
@@ -45,11 +46,11 @@ export async function runGraph(plan: BlueprintPlan<Installed>, hooks: Hooks) {
   const trace = task.blueprint!
   const links = plan.graph.links
   const values = new Map<string, SignalValue>()
-  const rows: { name: string; text: string; node?: string }[] = []
+  const rows: NonNullable<Entry['layers']> = []
   let image: string | undefined,
     scale: number | undefined,
     chars = 0
-  function collect(name: string, v: SignalValue) {
+  function collect(name: string, v: SignalValue, port?: string) {
     let text = String(v.value)
     if (v.type === 'audio' || v.type === 'video') text = v.name ?? (v.type === 'audio' ? '音频' : '视频')
     if (v.type === 'tensor' || v.type === 'image') {
@@ -68,7 +69,7 @@ export async function runGraph(plan: BlueprintPlan<Installed>, hooks: Hooks) {
     }
     if (rows.length < 96 && chars < 262144) {
       text = text.slice(0, 262144 - chars)
-      rows.push({ name, text, node: trace.current })
+      rows.push({ name, text, node: trace.current, ...(plan.feeds && port ? { port, type: v.type } : {}) })
       chars += text.length
     }
   }
@@ -82,7 +83,9 @@ export async function runGraph(plan: BlueprintPlan<Installed>, hooks: Hooks) {
       for (const pin of spec.inputs) {
         const inbound = links.filter((w) => w.to === node.id && w.input === pin.key)
         if (!inbound.length) {
-          const value = literal(node, pin)
+          const feed = pin.type === 'tensor' && plan.feeds?.get(node.id + ':' + pin.key)
+          const value = feed ? hooks.feed?.(feed) : literal(node, pin)
+          if (feed && typeof value === 'string') input.handles.add(value)
           checkPin(pin, value)
           if (value !== undefined) input.values[pin.key] = value
           continue
@@ -162,7 +165,7 @@ export async function runGraph(plan: BlueprintPlan<Installed>, hooks: Hooks) {
         }
         values.set(node.id + ':' + pin.key, v)
         produced = true
-        if (config?.show ?? !connected) collect(config?.label || spec.name + ' · ' + pin.label, v)
+        if (config?.show ?? !connected) collect(config?.label || spec.name + ' · ' + pin.label, v, pin.key)
       }
       if (mod && !produced && spec.outputs.length) throw Error('没有返回已声明的输出')
       trace.done.push(node.id)

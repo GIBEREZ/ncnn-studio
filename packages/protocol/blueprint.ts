@@ -14,6 +14,7 @@ const port = z
   .object({
     key,
     label: z.string().trim().min(1).max(48),
+    description: z.string().max(300).optional(),
     type: z.enum(['text', 'number', 'boolean', 'tensor', 'image']),
     required: z.boolean().optional()
   })
@@ -175,9 +176,18 @@ export function mergedRefs(cfg: H3Settings, wired: H3Settings['refs']) {
     throw Error('多模态参考需要素材，最多 9 张图、3 段音频和 3 段视频')
   return refs
 }
-export function component(meta: Manifest): Component {
+// The same resolved fields drive the workspace, node inspector and external tools.
+export const componentVersion = 1
+export type ModComponent = Component & {
+  version: typeof componentVersion
+  description: string
+  controls: Manifest['fields']
+}
+export function component(meta: Manifest): ModComponent {
+  const common = { version: componentVersion, description: meta.description, controls: meta.fields } as const
   if (meta.id === h3Id)
     return {
+      ...common,
       name: meta.name,
       h3: true,
       inputs: [{ ...prompt, required: true, multi: true }],
@@ -188,6 +198,7 @@ export function component(meta: Manifest): Component {
     .map((field) => ({
       key: field.key,
       label: field.label,
+      description: field.description,
       field,
       type:
         field.type === 'checkbox'
@@ -200,8 +211,21 @@ export function component(meta: Manifest): Component {
     ...p,
     field: fields.find((f) => f.key === p.key && f.type === p.type)?.field
   })) ?? [prompt, ...fields]
+  if (meta.blueprint?.inputs) inputs.push(...fields.filter((f) => !inputs.some((p) => p.key === f.key)))
   if (!meta.blueprint?.inputs && meta.permissions.includes('image') && !inputs.some((i) => i.key === 'image'))
     inputs.push(image)
+  const controls = [...meta.fields]
+  for (const p of inputs) {
+    if (p.key === 'prompt' || p.field || controls.some((f) => f.key === p.key)) continue
+    if (p.type === 'text' || p.type === 'number' || p.type === 'boolean') {
+      controls.push({
+        key: p.key,
+        label: p.label,
+        description: p.description,
+        type: p.type === 'boolean' ? 'checkbox' : p.type
+      })
+    }
+  }
   const outputs = meta.blueprint?.outputs ?? [
     text,
     ...(meta.permissions.includes('inference')
@@ -209,6 +233,8 @@ export function component(meta: Manifest): Component {
       : [])
   ]
   return {
+    ...common,
+    controls,
     name: meta.name,
     inputs: inputs.map((pin) => (pin.type === 'text' && !pin.field?.options ? { ...pin, multi: true } : pin)),
     outputs
@@ -219,14 +245,15 @@ export function catalog(apps: Extension[]) {
   for (const a of apps) if (a.current && a.enabled && a.workshopId) table.set(a.workshopId, component(a.meta))
   return table
 }
+export function controlDefault(f: Manifest['fields'][number]): Value {
+  return f.value ?? f.options?.[0] ?? (f.type === 'text' ? '' : f.type === 'checkbox' ? false : (f.min ?? 0))
+}
+export function pinDefault(p: Pin): Value | undefined {
+  if (p.field) return controlDefault(p.field)
+  return p.type === 'text' ? '' : p.type === 'number' ? 0 : p.type === 'boolean' ? false : undefined
+}
 export function literal(n: Vertex, p: Pin): Value | undefined {
-  const f = p.field
-  return (
-    n.values[p.key] ??
-    f?.value ??
-    f?.options?.[0] ??
-    (p.type === 'text' ? '' : p.type === 'number' ? (f?.min ?? 0) : p.type === 'boolean' ? false : undefined)
-  )
+  return n.values[p.key] ?? pinDefault(p)
 }
 export function checkPin(pin: Pin, value: Value | undefined) {
   if (value === undefined) {
@@ -287,7 +314,15 @@ export function connect(g: Graph, w: Wire, table: Map<string, Component>) {
   orderGraph(updated, table)
   return updated
 }
-export function planGraph<T extends Extension>(g: Graph, apps: T[], models: Model[]) {
+// External tensor inputs are transient. No handles or payloads are trusted from a saved graph.
+export type TensorFeeds = Map<string, { shape: number[]; data: number[] }>
+export function planGraph<T extends Extension>(
+  g: Graph,
+  apps: T[],
+  models: Model[],
+  feeds?: TensorFeeds,
+  active?: string[]
+) {
   if (!g.nodes.length) throw Error('请先添加组件')
   const table = catalog(apps)
   const mods = new Map(apps.filter((a) => a.current && a.enabled).map((a) => [a.workshopId, a]))
@@ -315,6 +350,7 @@ export function planGraph<T extends Extension>(g: Graph, apps: T[], models: Mode
       )
         throw Error(spec.name + ' 未声明图像权限')
       if (g.links.some((w) => w.to === n.id && w.input === p.key)) continue
+      if (p.type === 'tensor' && feeds?.has(n.id + ':' + p.key)) continue
       if ((p.type === 'tensor' || isMedia(p.type) || p.type === 'any') && n.values[p.key] !== undefined)
         throw Error('此端口只接受连线')
       try {
@@ -326,11 +362,13 @@ export function planGraph<T extends Extension>(g: Graph, apps: T[], models: Mode
   }
   const items = [...ids].filter((id) => mods.has(id)).map((id) => ({ id, enabled: true }))
   if (items.length) {
-    const r = resolveSet({ ...g, items }, apps, models)
+    if (active && items.some((i) => !active.includes(i.id))) throw Error('组件未在当前播放集中启用')
+    const r = resolveSet({ ...g, items: active?.map((id) => ({ id, enabled: true })) ?? items }, apps, models)
     if (r.issues.length) throw Error(r.issues.join('；'))
   }
   return {
     graph: g,
+    feeds,
     steps: orderGraph(g, table).map((node) => ({
       node,
       spec: nodeSpec(table, node)!,

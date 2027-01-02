@@ -7,8 +7,16 @@
 interface StudioPort {
   key: string
   label: string
+  description?: string
   type: 'text' | 'number' | 'boolean' | 'tensor' | 'image'
   required?: boolean
+}
+// Optional manifest.companion, only for mode "window". Each pose has 24 rows of 24 pixels.
+interface StudioCompanion {
+  idle: string[]
+  blink: string[]
+  happy: string[]
+  greetings: string[]
 }
 interface StudioBlueprint {
   inputs?: StudioPort[]

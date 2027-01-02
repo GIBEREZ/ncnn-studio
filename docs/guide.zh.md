@@ -104,3 +104,9 @@ Mod 在 QuickJS 沙箱里运行，不能访问 Node.js、Electron 或网页 DOM�
 | `studio.get(key)` | 读取字符串，找不到时返回 `null` | `storage` |
 
 调用 `infer` 时默认使用当前模型。要指定其他模型，请先把模型 ID 加入清单的 `models`，再通过 `model` 传入该 ID。
+
+## 接入 Agent
+
+上面的问候工具可以直接供 Codex 调用。将它加入播放集、启用并加载，然后按照 [Codex 与 MCP](ui-api.zh.md#codex-与-mcp) 开启服务。使用 `pnpm studio describe hello` 可在打包前检查参数、默认值和工具名。开发者只需维护组件声明和一个运行函数。更多示例见 [统一组件协议 v1](ui-api.zh.md#统一组件协议-v1)。
+
+在 Codex 中让问候工具向小林说早上好。调用时传入 `{"prompt":"小林","greeting":"早上好"}`，在 Studio 确认后，用返回的 `taskId` 调用 `studio_task` 查看结果「早上好，小林！」。

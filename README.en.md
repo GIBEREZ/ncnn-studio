@@ -37,8 +37,25 @@
 - ⚡ **Start on the CPU.** Import a `.param` and `.bin` pair, drop in an image or enter a tensor, and inspect the result in a session.
 - 🧩 **Give each Mod a workspace.** Switch between projects without mixing their conversations. Save a group of Mods as a playset and put the highest priority one first.
 - 🎛️ **Switch playsets.** Studio starts with an empty default playset for direct inference. After selecting or editing a playset, choose **加载该播放集** (Load) to apply it or **启动播放集** (Launch) to also open the workspace. Studio restores the last successfully loaded configuration on restart.
+- 📋 **Manage a playset.** Select installed Mods and models by name, drag to reorder and use the switches on the right. The `.nplay` file stores only the playset name, IDs, full order and switch states, including disabled and filtered items. Studio matches IDs on import. Install missing Mods and weights separately.
 - 🔗 **Connect Mods with Blueprints.** Feed one output to several inputs, reorder references and inspect intermediate results without writing glue code.
 - 📦 **Keep your models local.** Code and weights live in separate folders with matching numeric IDs. Sessions, graphs and default outputs stay beside the app in `library/`.
+
+## Development build · Codex and MCP
+
+The source tree supports local MCP. The published v0.1.2 installer predates this feature.
+
+1. Import a trusted Mod in **我的应用 → 导入应用包** or publish the greeting tool from the [developer guide](./docs/guide.zh.md) locally.
+2. Enable it in a playset and click **加载该播放集**. Studio generates tool schemas from the same fields and Blueprint ports used in the UI. No Agent-specific code is required.
+3. Under **Agent 集成**, enable MCP, test the connection and connect Codex. Keep Studio open and ask Codex in a new session to list the tools available through `ncnn_studio`.
+4. Publish saved graphs separately under **蓝图工具**. See the [MCP guide](./docs/ui-api.zh.md#codex-与-mcp) and [component protocol](./docs/ui-api.zh.md#统一组件协议-v1) in Chinese. Runs require confirmation by default. Cloud agents may transmit tool metadata and results to their provider.
+
+<details>
+<summary>Preview the Agent integration</summary>
+
+![Agent settings and generated tools](./docs/ui/agent.png)
+
+</details>
 
 ## 🔥 News
 

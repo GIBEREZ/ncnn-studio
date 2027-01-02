@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   ListMusic,
+  Cable,
   SquarePen,
   PanelsTopLeft,
   PackageOpen,
@@ -41,13 +42,14 @@ import {
 } from './ui'
 import { Models, Workshop, Developer, Environments, SettingsPage } from './pages'
 import { TaskCenter } from './blueprint'
+import { AgentPage } from './agent'
 import { Playsets } from './playsets'
 import { h3Id } from '../../protocol/h3'
 import Workspace from './workspace'
 import { WindowBar } from './window-bar'
 import { WorkspaceList } from './workspace-list'
 
-const icons = [PanelsTopLeft, PackageOpen, Blocks, Boxes, Workflow, Cpu, Code2, Settings2, ListMusic]
+const icons = [PanelsTopLeft, PackageOpen, Blocks, Boxes, Workflow, Cpu, Code2, Settings2, ListMusic, Cable]
 export default function App() {
   const { s, page, session, appId, menu: dialog, fold, toast, error, loading } = useUI()
   const [dark, setDark] = useState(matchMedia('(prefers-color-scheme:dark)').matches)
@@ -137,7 +139,7 @@ export default function App() {
           </button>
           {[0, 8, 1, 2, 3, 4].map(nav)}
           <WorkspaceList running={new Set(running.map((t) => t.session))} />
-          <div className="bottom">{[5, 6, 7].map(nav)}</div>
+          <div className="bottom">{[5, 9, 6, 7].map(nav)}</div>
         </nav>
       )}
       <main>
@@ -148,8 +150,8 @@ export default function App() {
             </button>
           )}
           <strong
-            role={page === '任务中心' ? 'heading' : undefined}
-            aria-level={page === '任务中心' ? 1 : undefined}
+            role={page === '任务中心' || page === '播放集' ? 'heading' : undefined}
+            aria-level={page === '任务中心' || page === '播放集' ? 1 : undefined}
           >
             {popup ? s.apps.find((a) => a.meta.id === appId)?.meta.name : page}
           </strong>
@@ -172,14 +174,16 @@ export default function App() {
           <Workspace key={session} />
         ) : page === '任务中心' ? (
           <TaskCenter />
+        ) : page === '播放集' ? (
+          <Playsets />
         ) : (
           <div className="scroll">
             <div className="content">
-              {page === '播放集' && <Playsets />}
               {page === '模型库' && <Models />}
               {page === '推理环境' && <Environments />}
               {page === '创意工坊' && <Workshop key="local" />}
               {page === '我的应用' && <Workshop key="apps" mine />}
+              {page === 'Agent 集成' && <AgentPage />}
               {page === '开发者中心' && <Developer />}
               {page === '设置' && <SettingsPage />}
             </div>

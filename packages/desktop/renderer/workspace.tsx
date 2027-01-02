@@ -34,6 +34,7 @@ import {
   popup
 } from './ui'
 import { H3Workspace } from './project-ui'
+import { component, controlDefault } from '../../protocol/blueprint'
 import { h3Id } from '../../protocol/h3'
 import { resolveSet, playsetTarget } from '../../protocol/playsets'
 import { manifest, taskActive, type Entry, type Manifest, type Request } from '../../protocol'
@@ -141,11 +142,11 @@ function Fields({
 }) {
   return (
     <div className="form">
-      {meta.fields.map((f) => {
+      {component(meta).controls.map((f) => {
         const v = values[f.key]
         const change = (value: string | number | boolean) => set({ ...values, [f.key]: value })
         return (
-          <label key={f.key}>
+          <label key={f.key} title={f.description}>
             {f.label}
             {f.type === 'select' ? (
               <select value={String(v)} onChange={(e) => change(e.target.value)}>
@@ -216,14 +217,8 @@ export default function Workspace() {
     setShape('')
   }, [model?.id])
   useEffect(() => {
-    setFields(
-      Object.fromEntries(
-        (meta?.fields || []).map((f) => [
-          f.key,
-          f.value ?? f.options?.[0] ?? (f.type === 'text' ? '' : f.type === 'checkbox' ? false : (f.min ?? 0))
-        ])
-      )
-    )
+    const controls = meta ? component(meta).controls : []
+    setFields(Object.fromEntries(controls.map((f) => [f.key, controlDefault(f)])))
   }, [meta?.id, meta?.version, plan?.order.join(','), plan?.mods.map((m) => m.hash).join(',')])
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' })
@@ -539,7 +534,7 @@ export default function Workspace() {
                   <ChevronDown />
                 </button>
               )}
-              {!full && (!meta || meta.fields.length > 0) && (
+              {!full && (!meta || component(meta).controls.length > 0) && (
                 <button className="icon" onClick={() => menu('params')} title="参数设置">
                   <SlidersHorizontal />
                 </button>

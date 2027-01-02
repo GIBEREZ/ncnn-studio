@@ -268,6 +268,7 @@ export function Workshop({ mine = false }: { mine?: boolean }) {
                 <small>
                   #{a.workshopId} · {example ? 'Studio 官方示例' : m.workshopId ? '声明 ID' : '离线 ID'}
                 </small>
+                {m.companion && <small>独立桌宠 · 拖动移动，右键管理</small>}
                 {missing.length > 0 && <small className="danger">缺少模型 {missing.join(', ')}</small>}
                 <div className="line wrap example-footer">
                   {a.workshopId && (

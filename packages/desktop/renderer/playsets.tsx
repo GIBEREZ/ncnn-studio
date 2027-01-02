@@ -12,30 +12,26 @@ import {
   CircleCheck,
   FolderOpen,
   FileUp,
-  ToggleLeft,
-  ToggleRight,
-  Pencil,
-  Box,
-  Check
+  Search,
+  TriangleAlert,
+  Pencil
 } from 'lucide-react'
 import { type Playset } from '../../protocol'
 import { defaultSet, resolveSet } from '../../protocol/playsets'
-import { Filter, Modal, perform, refresh, start, Title, toast, useUI } from './ui'
+import { PlaysetPicker, ItemThumbnail, ListViews, useInstalledItems } from './playset-picker'
+import { Modal, perform, refresh, start, toast, useUI } from './ui'
+import './playsets.css'
 
 type Row = Playset['items'][number]
 export function Playsets() {
   const { s } = useUI()
   const { loadedSet } = s
   const [selected, choose] = useState(''),
-    [editing, edit] = useState<Playset>(),
-    [picker, pick] = useState(false),
-    [search, setQ] = useState('')
+    [editing, edit] = useState<Playset>()
   const [drag, move] = useState(-1),
     [loading, busy] = useState<'loadSet' | 'launchSet'>()
   const current =
-    s.playsets.find((x) => x.id === selected) ??
-    s.playsets.find((x) => x.id === loadedSet.id) ??
-    loadedSet
+    s.playsets.find((x) => x.id === selected) ?? s.playsets.find((x) => x.id === loadedSet.id) ?? loadedSet
   const builtin = current.id === defaultSet.id
   const applied = current.id === loadedSet.id
   const changed =
@@ -44,25 +40,40 @@ export function Playsets() {
       current.items.some(
         (item, i) => item.id !== loadedSet.items[i].id || item.enabled !== loadedSet.items[i].enabled
       ))
-  const enabled = loadedSet.items.filter((item) => item.enabled).length
-  const entries = [
-    ...s.apps
-      .filter((a) => a.current)
-      .map((a) => ({
-        id: a.workshopId!,
-        name: a.meta.name,
-        about: 'Mod · v' + a.meta.version + (a.enabled ? '' : ' · 已全局停用')
-      })),
-    ...s.models.map((m) => ({ id: m.workshopId!, name: m.name, about: '模型 · ' + m.id }))
-  ]
-  const name = (n: string) => entries.find((x) => x.id === n)?.name || '#' + n
+  const [compact, setCompact] = useState(false)
+  const [query, search] = useState('')
+  const keyword = query.trim().toLowerCase()
+  const entries = useInstalledItems(s)
+  const name = (id: string) => entries.get(id)?.name || '#' + id
   const plan = resolveSet(current, s.apps, s.models)
+  const rows = current.items.map((row, i) => ({ row, i, item: entries.get(row.id) }))
+  const modCount = rows.filter(({ item }) => item?.kind === 'Mod').length
+  const modelCount = rows.filter(({ item }) => item?.kind === '模型').length
+  const visible = rows.filter(
+    ({ row, item }) =>
+      !keyword ||
+      (item ? item.name + ' ' + item.about : '未安装的作品 #' + row.id).toLowerCase().includes(keyword)
+  )
+
+  function changeSet(id: string) {
+    choose(id)
+    search('')
+    move(-1)
+  }
+  async function exportSet() {
+    if (await perform('exportSet', current.id))
+      toast('已导出 ' + current.items.length + ' 项配置及开关状态，不含 Mod 文件和模型权重')
+  }
+  function toggleAll(enabled: boolean) {
+    const ids = new Set(visible.map(({ row }) => row.id))
+    void update(current.items.map((row) => (ids.has(row.id) ? { ...row, enabled } : row)))
+  }
   const save = async (p: Playset) => {
-    if (await perform('saveSet', p)) {
-      choose(p.id)
-      edit(undefined)
-      await refresh()
-    }
+    if (!(await perform('saveSet', p))) return false
+    if (p.id !== current.id || p.items.length > current.items.length) changeSet(p.id)
+    edit(undefined)
+    await refresh()
+    return true
   }
   function create(copy?: Playset) {
     edit({
@@ -81,10 +92,6 @@ export function Playsets() {
       void update(next)
     }
   }
-  function toggle(id: string) {
-    const found = current.items.some((m) => m.id === id)
-    void update(found ? current.items.filter((m) => m.id !== id) : [...current.items, { id, enabled: true }])
-  }
   async function load(op: 'loadSet' | 'launchSet') {
     busy(op)
     try {
@@ -99,37 +106,14 @@ export function Playsets() {
   }
   return (
     <>
-      <Title title="播放集" sub="从上往下加载，第一位优先。下次启动将恢复上次加载的配置。">
-        <button
-          className="btn"
-          disabled={!!loading}
-          onClick={async () => {
-            const p = await perform<Playset>('importSet')
-            if (p) choose(p.id)
-          }}
-        >
-          <FileUp />
-          导入
-        </button>
-        <button className="primary" disabled={!!loading} onClick={() => create()}>
-          <Plus />
-          新建播放集
-        </button>
-      </Title>
       <fieldset className="setManager" disabled={!!loading} aria-busy={!!loading}>
-        <section className="card setHead">
-          <div className="line setStatus" role="status">
-            <CircleCheck />
-            <span>当前已加载</span>
-            <strong title={loadedSet.name}>{loadedSet.name}</strong>
-            <small>{enabled ? '已启用 ' + enabled + ' 项' : '直接推理'}</small>
-          </div>
-          <div className="line wrap setControls">
+        <section className="setHead">
+          <div className="line setControls">
             <select
               className="setChoice"
               aria-label="当前播放集"
               value={current.id}
-              onChange={(e) => choose(e.target.value)}
+              onChange={(e) => changeSet(e.target.value)}
             >
               {s.playsets.map((p) => (
                 <option value={p.id} key={p.id}>
@@ -138,7 +122,7 @@ export function Playsets() {
                 </option>
               ))}
             </select>
-            <div className="actions">
+            <div className="actions setManagement">
               <button className="icon" disabled={builtin} title="重命名" onClick={() => edit(current)}>
                 <Pencil />
               </button>
@@ -147,17 +131,10 @@ export function Playsets() {
               </button>
               <button
                 className="icon"
-                title="导出播放集"
-                onClick={() => perform('exportSet', current.id, '已导出播放集')}
-              >
-                <Download />
-              </button>
-              <button
-                className="icon"
                 title="删除播放集"
                 disabled={builtin}
                 onClick={async () => {
-                  if (await perform('deleteSet', current.id)) choose('')
+                  if (await perform('deleteSet', current.id)) changeSet('')
                 }}
               >
                 <Trash2 />
@@ -165,58 +142,89 @@ export function Playsets() {
             </div>
             <div className="actions setActions">
               <button
-                className="primary"
-                disabled={!!plan.issues.length}
-                onClick={() => load('loadSet')}
-                title="应用所选配置，留在播放集页面"
-              >
-                <Layers3 />
-                {loading === 'loadSet' ? '正在加载' : '加载该播放集'}
-              </button>
-              <button
                 className="btn"
-                disabled={!!plan.issues.length}
-                onClick={() => load('launchSet')}
-                title="加载所选配置并进入工作台"
+                title="导入播放集"
+                onClick={async () => {
+                  const p = await perform<Playset>('importSet')
+                  if (p) changeSet(p.id)
+                }}
               >
-                <Play />
-                {loading === 'launchSet' ? '正在启动' : '启动播放集'}
+                <FileUp />
+                <span>导入</span>
               </button>
+              <button className="btn" title="导出播放集" onClick={exportSet}>
+                <Download />
+                <span>导出清单</span>
+              </button>
+              <button className="btn" title="新建播放集" onClick={() => create()}>
+                <Plus />
+                <span>新建播放集</span>
+              </button>
+              <PlaysetPicker key={current.id} current={current} entries={entries} save={save} />
             </div>
           </div>
-          <div className="line wrap">
+          <div className="line setOverview">
+            <span className="setCount">{modCount} 个 Mod</span>
+            <span className="setCount">{modelCount} 个模型</span>
+            <small>
+              已启用 {plan.order.length} / {current.items.length}
+            </small>
+            <label className="filter">
+              <Search />
+              <input
+                type="search"
+                placeholder="搜索播放集内容"
+                aria-label="搜索播放集内容"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+            <ListViews compact={compact} setCompact={setCompact} />
+          </div>
+          <div className="line setPriority">
+            <GripVertical />
             <small className="grow">
-              {!applied ? '待加载　·　' : changed ? '更改待加载　·　' : ''}
-              启用 {plan.order.length} / {current.items.length}　·　{plan.collisions.length} 项覆盖
+              {keyword ? '找到 ' + visible.length + ' 项 · 按加载顺序显示' : '自定义加载顺序 · 第一位优先'}
             </small>
             <button
-              className="btn compact"
-              onClick={() => {
-                setQ('')
-                pick(true)
-              }}
+              className="link"
+              disabled={!visible.some(({ row }) => !row.enabled)}
+              onClick={() => toggleAll(true)}
             >
-              <Plus />
-              添加 Mod 或模型
+              {keyword ? '启用匹配项' : '启用全部'}
+            </button>
+            <button
+              className="link"
+              disabled={!visible.some(({ row }) => row.enabled)}
+              onClick={() => toggleAll(false)}
+            >
+              {keyword ? '关闭匹配项' : '关闭全部'}
             </button>
           </div>
-          {plan.issues.length > 0 && <div className="notice">{plan.issues.join(' · ')}</div>}
         </section>
-        {current.items.length > 0 && (
-          <div className="setList card">
-            {current.items.map((row, i) => {
-              const item = entries.find((x) => x.id === row.id)
-              const wins = plan.collisions.filter((c) => c.owner === row.id)
+        <div className="setFlow" key={current.id}>
+          {plan.issues.length > 0 && <p className="setNotice">{plan.issues.join(' · ')}</p>}
+          <div className="setList" data-compact={compact}>
+            {visible.map(({ row, i, item }) => {
+              const wins = plan.collisions.some((c) => c.owner === row.id)
               const hidden = plan.collisions.filter((c) => c.hidden === row.id)
+              const warning =
+                item?.warning ||
+                (!item
+                  ? '请先安装该作品'
+                  : hidden.map((c) => c.key + ' 由「' + name(c.owner) + '」提供').join(' · '))
               return (
                 <div
                   key={row.id}
-                  draggable={!loading}
+                  draggable={!loading && !keyword}
                   onDragStart={(e) => {
                     move(i)
+                    e.dataTransfer.effectAllowed = 'move'
                     e.dataTransfer.setData('text/plain', row.id)
                   }}
-                  onDragOver={(e) => e.preventDefault()}
+                  onDragOver={(e) => {
+                    if (drag !== -1) e.preventDefault()
+                  }}
                   onDrop={(e) => {
                     e.preventDefault()
                     reorder(drag, i)
@@ -225,34 +233,52 @@ export function Playsets() {
                   onDragEnd={() => move(-1)}
                   className={'setRow ' + (!row.enabled ? 'dim' : '')}
                 >
-                  <GripVertical className="handle" />
-                  <span className="number">{String(i + 1).padStart(2, '0')}</span>
-                  <div className="grow">
-                    <h3>
-                      {item?.name || '未安装的作品'} {wins.length > 0 && <em>优先</em>}
-                    </h3>
-                    <small>
-                      {item?.about}　#{row.id}
+                  <span className="setIndex" title="加载顺序">
+                    {i + 1}
+                  </span>
+                  {!compact && <ItemThumbnail item={item} />}
+                  <div className="grow setItemInfo">
+                    <div className="setName">
+                      <h3 title={item?.name}>{item?.name || '未安装的作品'}</h3>
+                      {wins && <em>优先</em>}
+                      {warning && (
+                        <span title={warning} className="setWarning">
+                          <TriangleAlert />
+                          {item?.warning || (item ? '有覆盖' : '缺失')}
+                        </span>
+                      )}
+                    </div>
+                    <small title={item ? item.about + ' · #' + row.id : undefined}>
+                      {item ? item.about : '#' + row.id}
                     </small>
-                    {hidden.map((c) => (
-                      <div key={c.key} className="conflict">
-                        {c.key} 由「{name(c.owner)}」提供
-                      </div>
-                    ))}
                   </div>
-                  <button className="icon" disabled={i === 0} title="上移" onClick={() => reorder(i, i - 1)}>
-                    <ChevronUp />
-                  </button>
+                  <div className="actions setRowTools">
+                    <button
+                      className="icon"
+                      disabled={!!keyword || i === 0}
+                      title="上移"
+                      onClick={() => reorder(i, i - 1)}
+                    >
+                      <ChevronUp />
+                    </button>
+                    <button
+                      className="icon"
+                      disabled={!!keyword || i === current.items.length - 1}
+                      title="下移"
+                      onClick={() => reorder(i, i + 1)}
+                    >
+                      <ChevronDown />
+                    </button>
+                    <button
+                      className="icon"
+                      title="移出播放集"
+                      onClick={() => update(current.items.filter((entry) => entry.id !== row.id))}
+                    >
+                      <Trash2 />
+                    </button>
+                  </div>
                   <button
-                    className="icon"
-                    disabled={i === current.items.length - 1}
-                    title="下移"
-                    onClick={() => reorder(i, i + 1)}
-                  >
-                    <ChevronDown />
-                  </button>
-                  <button
-                    className="icon toggle"
+                    className="setToggle"
                     role="switch"
                     aria-label={item?.name || row.id}
                     aria-checked={row.enabled}
@@ -260,62 +286,69 @@ export function Playsets() {
                       update(current.items.map((a) => (a.id === row.id ? { ...a, enabled: !a.enabled } : a)))
                     }
                   >
-                    {row.enabled ? <ToggleRight /> : <ToggleLeft />}
-                  </button>
-                  <button className="icon" title="移出播放集" onClick={() => toggle(row.id)}>
-                    <Trash2 />
+                    {row.enabled ? '已启用' : '已关闭'}
+                    <i aria-hidden="true" />
                   </button>
                 </div>
               )
             })}
           </div>
-        )}
-        {plan.collisions.length > 0 && (
-          <section className="card">
-            <h3>覆盖明细</h3>
-            {plan.collisions.map((c) => (
-              <div className="line wrap" key={c.key + c.hidden}>
-                <code>{c.key}</code>
-                <span className="grow" />
-                <span>{name(c.owner)}</span>
-                <small>优先于 {name(c.hidden)}</small>
-              </div>
-            ))}
-          </section>
-        )}
-        <p>
-          选择或编辑播放集后，点击「加载该播放集」使配置生效。「启动播放集」会同时打开工作台。
-          已启用的 Mod 按顺序处理输入，可共享前序结果。排在最前面的模型优先作为默认模型。
-        </p>
-        {picker && (
-          <Modal title="添加 Mod 或模型" close={() => pick(false)}>
-            <Filter value={search} change={setQ} placeholder="名称或数字 ID" />
-            <div>
-              {entries.length === 0 && <p>请先导入模型或订阅应用包。</p>}
-              {entries
-                .filter((x) => (x.name + x.id).toLowerCase().includes(search.toLowerCase()))
-                .map((item) => {
-                  const checked = current.items.some((m) => m.id === item.id)
-                  return (
-                    <button className="choice" key={item.id} onClick={() => toggle(item.id)}>
-                      {item.about.startsWith('Mod') ? <Layers3 /> : <Box />}
-                      <div className="grow text-left">
-                        {item.name}
-                        <br />
-                        <small>
-                          {item.about}　#{item.id}
-                        </small>
-                      </div>
-                      {checked ? <Check /> : <Plus />}
-                    </button>
-                  )
-                })}
+          {!visible.length && (
+            <div className="setPickerEmpty">
+              {keyword ? <Search /> : <Layers3 />}
+              <h3>{keyword ? '没有匹配的项目' : '播放集还是空的'}</h3>
+              {keyword ? (
+                <button className="link" onClick={() => search('')}>
+                  清空搜索
+                </button>
+              ) : (
+                <p>点击右上方「添加 Mod 或模型」，勾选已安装的内容。</p>
+              )}
             </div>
-            <button className="primary" onClick={() => pick(false)}>
-              完成
-            </button>
-          </Modal>
-        )}
+          )}
+          {plan.collisions.length > 0 && !keyword && (
+            <section className="setConflicts">
+              <h3>覆盖明细</h3>
+              {plan.collisions.map((c) => (
+                <div className="line wrap" key={c.key + c.hidden}>
+                  <code>{c.key}</code>
+                  <span className="grow" />
+                  <span>{name(c.owner)}</span>
+                  <small>优先于 {name(c.hidden)}</small>
+                </div>
+              ))}
+            </section>
+          )}
+        </div>
+        <div className="setFooter line">
+          <div className="line setStatus grow" role="status">
+            <CircleCheck />
+            <span>当前已加载</span>
+            <strong title={loadedSet.name}>{loadedSet.name}</strong>
+            {(!applied || changed) && <small>{applied ? '更改待加载' : '待加载'}</small>}
+          </div>
+          <button className="icon" title="打开统一内容目录" onClick={() => perform('folder', 'models')}>
+            <FolderOpen />
+          </button>
+          <button
+            className="btn"
+            disabled={!!plan.issues.length}
+            onClick={() => load('loadSet')}
+            title="应用所选配置，留在播放集页面"
+          >
+            <Layers3 />
+            {loading === 'loadSet' ? '正在加载' : '加载该播放集'}
+          </button>
+          <button
+            className="primary"
+            disabled={!!plan.issues.length}
+            onClick={() => load('launchSet')}
+            title="加载所选配置并进入工作台"
+          >
+            <Play />
+            {loading === 'launchSet' ? '正在启动' : '启动播放集'}
+          </button>
+        </div>
       </fieldset>
       {editing && (
         <Modal
@@ -346,10 +379,6 @@ export function Playsets() {
           </form>
         </Modal>
       )}
-      <button className="link" onClick={() => perform('folder', 'models')}>
-        <FolderOpen />
-        打开统一内容目录
-      </button>
     </>
   )
 }

@@ -32,6 +32,7 @@
   Delete "$INSTDIR\resources\engine\README.md"
   Delete "$INSTDIR\resources\engine\LICENSE"
   Delete "$INSTDIR\resources\engine\studio.d.ts"
+  Delete "$INSTDIR\resources\engine\studio.cjs"
   Delete "$INSTDIR\resources\engine\studio.ico"
   Delete "$INSTDIR\resources\engine\THIRD-PARTY-NOTICES.txt"
   Delete "$INSTDIR\resources\engine\typescript.cjs"

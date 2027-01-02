@@ -29,7 +29,8 @@ export const pages = [
   '推理环境',
   '开发者中心',
   '设置',
-  '播放集'
+  '播放集',
+  'Agent 集成'
 ] as const
 export type Page = (typeof pages)[number]
 export const popup = new URLSearchParams(location.hash.slice(1)).get('app')

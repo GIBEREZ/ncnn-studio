@@ -1276,99 +1276,10 @@ input {
   }
 }
 
-.setManager {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-.setHead {
-  gap: 16px;
-}
-.setStatus {
-  font-size: 13px;
-  color: var(--muted);
-  padding-bottom: 15px;
-  border-bottom: 1px solid var(--line);
-}
-.setStatus svg {
-  width: 17px;
-  flex-shrink: 0;
-}
-.setStatus span,
-.setStatus small {
-  white-space: nowrap;
-}
-.setStatus strong {
-  color: var(--ink);
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.setStatus small,
-.setActions {
-  margin-left: auto;
-}
-.setControls .actions {
-  gap: 5px;
-}
-.setChoice {
-  flex: 1 1 205px;
-  max-width: 100%;
-  min-width: 0;
-  text-overflow: ellipsis;
-  font-size: 17px;
-  font-weight: 600;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--base);
-  padding: 9px 14px;
-}
-.notice {
-  background: var(--sub);
-  border-radius: 10px;
-  padding: 10px 14px;
-  color: var(--muted);
-}
-.setList {
-  gap: 0;
-  padding: 0 18px;
-}
-.setRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 17px 0;
-}
-.setRow + .setRow {
-  border-top: 1px solid var(--line);
-}
-.handle {
-  color: var(--faint);
-  cursor: grab;
-}
-.number,
 .modSummary small {
   font-variant-numeric: tabular-nums;
   color: var(--faint);
   padding: 0 8px;
-}
-.setRow .toggle svg {
-  width: 25px;
-  height: 25px;
-}
-.setRow .toggle[aria-checked='true'] {
-  color: var(--ink);
-}
-.setRow.dim h3,
-.setRow.dim .number {
-  color: var(--faint);
-}
-.conflict {
-  font-size: 12px;
-  margin-top: 5px;
-  color: var(--muted);
 }
 .modSummary {
   margin-bottom: 25px;
@@ -1387,6 +1298,10 @@ input {
   }
   nav .workspaces {
     margin: 6px 0;
+    min-height: 72px;
+  }
+  nav .bottom {
+    padding-top: 6px;
   }
   nav .new {
     margin-bottom: 6px;

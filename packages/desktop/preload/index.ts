@@ -6,6 +6,7 @@ function listen(channel: string, fn: (line: string) => void) {
   return () => ipcRenderer.removeListener(channel, handler)
 }
 const methods = [
+  'agent',
   'state',
   'sdkState',
   'sdkRefresh',
@@ -72,6 +73,7 @@ methods.push(
   'bundle',
   'attach',
   'modelDir',
+  'playsetPackageSizes',
   'saveSet',
   'deleteSet',
   'exportSet',
