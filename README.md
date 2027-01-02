@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/NCNN-Studio-0.1.2-x64-Setup.exe"><b>下载 Windows x64 安装包</b></a> ·
-  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.2">发行说明</a> ·
+  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.3/NCNN-Studio-0.1.3-x64-Setup.exe"><b>下载 Windows x64 安装包</b></a> ·
+  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.3">发行说明</a> ·
   <a href="./docs/guide.zh.md">Mod 开发指南</a> ·
   <a href="./docs/ui-api.zh.md">UI 接入 API</a> ·
   <a href="./README.en.md">English</a>
@@ -41,9 +41,9 @@
 - 🔗 **用蓝图连接 Mod**。把一个输出接到多个输入，调整参考素材的顺序，随时查看中间结果。
 - 📦 **在本机管理模型**。代码和权重分别放进同一数字 ID 的 `mod_<ID>` 与 `model_<ID>` 文件夹。会话、蓝图和默认输出保存在程序旁的 `library/`。
 
-## 开发版 · Codex 与 MCP
+## 用 Codex 调用本地工具
 
-当前源码支持本地 MCP，已发布的 v0.1.2 安装包尚未包含这项功能。
+MCP 服务默认关闭。开启后，Studio 默认会在每次提交推理任务前请求确认。使用云端 Agent 时，工具说明、共享素材名称和任务结果可能会发送给服务商。
 
 1. 在 **我的应用 → 导入应用包** 导入可信的 Mod，或按[开发指南](./docs/guide.zh.md)在本地发布问候工具。
 2. 在 **播放集** 勾选并启用 Mod，点击 **加载该播放集**。Studio 从参数和蓝图端口生成 MCP 工具。开发者无需编写 Agent 专用代码。
@@ -59,15 +59,15 @@
 
 ## 🔥 版本动态
 
-**[v0.1.2](https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.2)** · [下载最新版](https://github.com/GIBEREZ/ncnn-studio/releases/latest)
+**[v0.1.3](https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.3)** · [下载最新版](https://github.com/GIBEREZ/ncnn-studio/releases/latest)
 
-播放集现在会记住上次加载的配置。创意工坊和我的应用会显示 Mod 许可证名称。新版还补充了 [UI 接入 API](./docs/ui-api.zh.md)，并将主程序、SDK 和第三方许可统一收录到根目录 [LICENSE](./LICENSE)。Steam 创意工坊尚未接入在线服务。
+在播放集中按名称勾选 Mod 和模型，拖动调整优先级，逐项启用或关闭。加载后，Studio 会为已启用的 Mod 自动生成 MCP 工具，供 Codex 调用。整张蓝图也可以单独发布为工具。查看[完整更新说明](./docs/releases/v0.1.3.md)。Steam 创意工坊尚未接入在线服务。
 
 ## 快速开始
 
 ### 运行模型
 
-1. 下载 [Windows x64 安装包](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/NCNN-Studio-0.1.2-x64-Setup.exe)，选择当前用户可写的目录。本版未签名，可用 [SHA256SUMS.txt](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/SHA256SUMS.txt) 核对文件。
+1. 下载 [Windows x64 安装包](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.3/NCNN-Studio-0.1.3-x64-Setup.exe)，选择当前用户可写的目录。本版未签名，可用 [SHA256SUMS.txt](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.3/SHA256SUMS.txt) 核对文件。
 2. 打开 **模型库**，选择 ncnn 文本格式的 `.param` 和配套的 `.bin` 权重。第一次建议使用单输入、单输出模型。
 3. 在 **工作台** 选中模型，设置输入形状，输入数据或拖入图片，按 **Ctrl+Enter** 运行。图片默认按 RGB 分通道排列并缩放到 0–1。模型需要其他预处理时，可以用 Mod 处理输入。
 

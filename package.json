@@ -1,7 +1,7 @@
 {
   "name": "ncnn-studio",
   "productName": "NCNN Studio",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Offline NCNN desktop studio and workshop",
   "author": "GIBEREZ",
   "private": true,

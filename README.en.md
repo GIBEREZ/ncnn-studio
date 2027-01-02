@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/NCNN-Studio-0.1.2-x64-Setup.exe"><b>Download for Windows x64</b></a> ·
-  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.2">Release notes</a> ·
+  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.3/NCNN-Studio-0.1.3-x64-Setup.exe"><b>Download for Windows x64</b></a> ·
+  <a href="https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.3">Release notes</a> ·
   <a href="./docs/guide.zh.md">Mod guide (中文)</a> ·
   <a href="./docs/ui-api.zh.md">UI API (中文)</a> ·
   <a href="./README.md">简体中文</a>
@@ -41,14 +41,14 @@
 - 🔗 **Connect Mods with Blueprints.** Feed one output to several inputs, reorder references and inspect intermediate results without writing glue code.
 - 📦 **Keep your models local.** Code and weights live in separate folders with matching numeric IDs. Sessions, graphs and default outputs stay beside the app in `library/`.
 
-## Development build · Codex and MCP
+## Use local tools with Codex
 
-The source tree supports local MCP. The published v0.1.2 installer predates this feature.
+MCP is off by default. Once enabled, Studio asks for confirmation before running each job. Cloud agents may send tool descriptions, shared filenames and task results to their providers.
 
 1. Import a trusted Mod in **我的应用 → 导入应用包** or publish the greeting tool from the [developer guide](./docs/guide.zh.md) locally.
 2. Enable it in a playset and click **加载该播放集**. Studio generates tool schemas from the same fields and Blueprint ports used in the UI. No Agent-specific code is required.
 3. Under **Agent 集成**, enable MCP, test the connection and connect Codex. Keep Studio open and ask Codex in a new session to list the tools available through `ncnn_studio`.
-4. Publish saved graphs separately under **蓝图工具**. See the [MCP guide](./docs/ui-api.zh.md#codex-与-mcp) and [component protocol](./docs/ui-api.zh.md#统一组件协议-v1) in Chinese. Runs require confirmation by default. Cloud agents may transmit tool metadata and results to their provider.
+4. Publish saved graphs separately under **蓝图工具**. See the [MCP guide](./docs/ui-api.zh.md#codex-与-mcp) and [component protocol](./docs/ui-api.zh.md#统一组件协议-v1) in Chinese.
 
 <details>
 <summary>Preview the Agent integration</summary>
@@ -59,11 +59,11 @@ The source tree supports local MCP. The published v0.1.2 installer predates this
 
 ## 🔥 News
 
-**[v0.1.2](https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.2)** restores your last loaded playset on startup. Workshop and My Apps cards now display each Mod’s license. See the new [UI API guide](./docs/ui-api.zh.md) and the combined [LICENSE](./LICENSE) for the app, SDK and third-party components. The interface is in Simplified Chinese. Steam Workshop integration is still in development.
+**[v0.1.3](https://github.com/GIBEREZ/ncnn-studio/releases/tag/v0.1.3)** adds a searchable playset picker, drag-and-drop ordering and individual switches. Studio generates MCP tools for enabled Mods in the loaded playset. You can also publish a saved Blueprint as a tool. See the [full release notes in Chinese](./docs/releases/v0.1.3.md). The interface is in Simplified Chinese. Steam Workshop integration is still in development.
 
 ## Quick Start
 
-1. Download the [Windows x64 installer](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/NCNN-Studio-0.1.2-x64-Setup.exe) and choose a writable folder. This build is unsigned. Compare the file's SHA-256 with [SHA256SUMS.txt](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.2/SHA256SUMS.txt).
+1. Download the [Windows x64 installer](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.3/NCNN-Studio-0.1.3-x64-Setup.exe) and choose a writable folder. This build is unsigned. Compare the file's SHA-256 with [SHA256SUMS.txt](https://github.com/GIBEREZ/ncnn-studio/releases/download/v0.1.3/SHA256SUMS.txt).
 2. Open **模型库** (Model Library). Choose an ncnn text `.param` file and its matching `.bin` weights. Start with a single-input, single-output model.
 3. In **工作台** (Workbench), select the model, set the input shape and press **Ctrl+Enter**. For images, the default input is planar RGB scaled to 0–1. Use a Mod if your model needs different preprocessing.
 
